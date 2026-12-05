@@ -1,0 +1,10 @@
+{
+  "name": "love-language-assessment",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A static, dual-channel love language assessment for GitHub Pages.",
+  "scripts": {
+    "test": "node --test tests/csv.test.js tests/item-bank.test.js tests/scoring.test.js tests/answer-key.test.js tests/survey.test.js tests/storage.test.js tests/interpretation.test.js tests/report.test.js tests/ai-prompt.test.js"
+  }
+}

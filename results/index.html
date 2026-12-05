@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f3f1eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <meta name="robots" content="noindex" />
+    <title>Your results — Love Language Assessment</title>
+    <meta
+      name="description"
+      content="A locally calculated dual-channel love language profile. Receptive and expressive scores with absolute intensity and relative share."
+    />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      /* Apply a stored manual theme before first paint. Keep the key in sync with config.js. */
+      (function () {
+        try {
+          var theme = localStorage.getItem("ll.theme.v1");
+          if (theme === "light" || theme === "dark") {
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+        } catch (error) {
+          /* Storage may be unavailable; system preference still applies. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../assets/css/themes.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <script type="module" src="../assets/js/results.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-name">Love Language</span>
+            <span class="brand-sub">Dual-channel assessment</span>
+          </span>
+        </a>
+        <div class="header-right">
+          <nav class="site-nav" aria-label="Primary">
+            <a class="nav-link" href="../">Assessment</a>
+            <a class="nav-link nav-link--secondary" href="../#method">Method</a>
+            <a class="nav-link nav-link--secondary" href="#privacy">Privacy</a>
+          </nav>
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch to dark theme"
+          >
+            <span class="theme-toggle-mark" aria-hidden="true"></span>
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <noscript>
+        <div class="shell">
+          <div class="error-panel">
+            <p class="error-kicker">JavaScript required</p>
+            <h2 class="error-title">Results are calculated in your browser.</h2>
+            <p>
+              Enable JavaScript to decode the answer key and recalculate your
+              profile locally. Nothing is sent to a server.
+            </p>
+          </div>
+        </div>
+      </noscript>
+
+      <section class="results-hero" aria-labelledby="results-title">
+        <div class="shell">
+          <p class="kicker">
+            <span class="kicker-mark" aria-hidden="true"></span>
+            Receptive and expressive profiles
+          </p>
+          <h1 class="results-title" id="results-title">
+            Your love language profile.
+          </h1>
+          <p class="results-lede" id="results-lede">
+            Results are recalculated locally from the encoded answers. No score
+            is trusted from the URL.
+          </p>
+          <div class="results-meta" id="results-meta" hidden></div>
+        </div>
+      </section>
+
+      <section class="results-main" aria-label="Results">
+        <div class="shell">
+          <div class="state-panel" id="results-loading" role="status">
+            <p class="eyebrow">Loading</p>
+            <h2 class="state-title">Reading this result link.</h2>
+            <p class="state-lede">
+              Loading the questionnaire and validating the answer key.
+            </p>
+            <div class="loading-rule" aria-hidden="true"></div>
+          </div>
+
+          <div class="error-panel" id="results-error" role="alert" hidden></div>
+
+          <div class="state-panel" id="results-empty" hidden>
+            <p class="eyebrow">No result loaded</p>
+            <h2 class="state-title">
+              Open a shared result or take the assessment.
+            </h2>
+            <p class="state-lede">
+              A results link contains a versioned answer key. This page decodes
+              it, validates every response, and recalculates both profiles in
+              your browser.
+            </p>
+            <div class="state-actions">
+              <a class="button button--accent" href="../">
+                Take the assessment <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="local-panel" id="local-result-panel" hidden>
+              <p class="eyebrow">Saved on this device</p>
+              <p class="state-lede" id="local-result-copy">
+                You have a completed assessment saved in this browser.
+              </p>
+              <div class="state-actions">
+                <button
+                  class="button button--ghost"
+                  id="view-local-results"
+                  type="button"
+                >
+                  View my results <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+
+            <form class="import-form" id="import-form" novalidate>
+              <div class="field">
+                <label class="field-label" for="import-key">
+                  Paste a results link or answer key
+                </label>
+                <textarea
+                  class="textarea"
+                  id="import-key"
+                  name="answer_key"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  placeholder="https://…/results/?answer_key=…"
+                ></textarea>
+              </div>
+              <button class="button button--ghost" type="submit">
+                Open results
+              </button>
+              <p class="field-error" id="import-error" role="alert" hidden></p>
+            </form>
+          </div>
+
+          <div id="results-body" hidden>
+            <div class="profile-grid" id="results-profiles"></div>
+
+            <div class="results-note">
+              <p class="eyebrow">How to read it</p>
+              <div>
+                <p>
+                  The <strong>ring</strong> shows relative share: how the five
+                  language means divide 100% of a profile. It reveals
+                  prioritisation and controls for people who rate everything
+                  high. The <strong>bars</strong> show absolute intensity on an
+                  independent 0–100% scale, so several languages can be strong
+                  at once. Both profiles are calculated from category means
+                  with unit weighting.
+                </p>
+                <p>
+                  The two profiles can differ. A receptive language describes
+                  what makes you feel loved; an expressive language describes
+                  what you instinctively offer. Neither is a diagnosis, and
+                  neither obliges a partner to match it. Descriptive bands such
+                  as “Moderate” and “Essential” are a presentation convention;
+                  the arithmetic is defined by the assessment method.
+                </p>
+              </div>
+            </div>
+
+            <section
+              class="results-actions"
+              aria-labelledby="share-actions-title"
+            >
+              <h2 class="sr-only" id="share-actions-title">
+                Share and export
+              </h2>
+              <button
+                class="button button--accent"
+                id="copy-link"
+                type="button"
+              >
+                Copy results link
+              </button>
+              <button
+                class="button button--ghost"
+                id="generate-ai-prompt"
+                type="button"
+              >
+                Generate AI explanation prompt
+              </button>
+              <button
+                class="button button--ghost"
+                id="download-json"
+                type="button"
+              >
+                Download JSON
+              </button>
+              <button
+                class="button button--ghost"
+                id="download-report"
+                type="button"
+              >
+                Download report
+              </button>
+              <button
+                class="button button--ghost"
+                id="print-report"
+                type="button"
+              >
+                Print / PDF
+              </button>
+              <p class="action-status" id="action-status" role="status"></p>
+            </section>
+
+            <section
+              class="ai-prompt-section"
+              id="ai-prompt-section"
+              aria-labelledby="ai-prompt-title"
+              hidden
+            >
+              <div class="ai-prompt-head">
+                <div>
+                  <p class="eyebrow">AI explanation prompt</p>
+                  <h2
+                    class="ai-prompt-title"
+                    id="ai-prompt-title"
+                    tabindex="-1"
+                  >
+                    Copy this into your AI assistant.
+                  </h2>
+                  <p class="ai-prompt-lede">
+                    The prompt includes your calculated profiles and the rules
+                    for reading them. Paste it into an AI assistant for a
+                    personalized explanation.
+                  </p>
+                </div>
+                <div class="ai-prompt-actions">
+                  <button
+                    class="button button--accent"
+                    id="copy-ai-prompt"
+                    type="button"
+                  >
+                    Copy prompt
+                  </button>
+                  <p
+                    class="action-status"
+                    id="ai-prompt-status"
+                    role="status"
+                  ></p>
+                </div>
+              </div>
+              <pre
+                class="ai-prompt-text"
+                id="ai-prompt-text"
+                tabindex="0"
+                aria-label="Generated AI explanation prompt"
+              ></pre>
+              <p class="ai-prompt-note">
+                This prompt contains aggregated profile scores, not your name or
+                item-level answers. AI services have their own privacy and
+                retention policies. If you want to keep the session separate,
+                use a private or incognito window.
+              </p>
+            </section>
+          </div>
+
+          <section
+            class="privacy"
+            id="privacy"
+            aria-labelledby="results-privacy-title"
+          >
+            <div class="section-head">
+              <p class="eyebrow">Privacy</p>
+              <div>
+                <h2 id="results-privacy-title">
+                  A link carries your answers.
+                </h2>
+                <div class="privacy-grid">
+                  <p>
+                    Everything on this page was decoded and scored in your
+                    browser. No answers were sent to a server. The URL's
+                    <code>answer_key</code> parameter contains the responses,
+                    not the calculated scores. Base64 is encoding, not
+                    encryption.
+                  </p>
+                  <ul class="plain-list">
+                    <li>No name, email, or account in the key</li>
+                    <li>No analytics or third-party requests</li>
+                    <li>Recalculated locally from responses</li>
+                    <li>Saved progress can be erased</li>
+                  </ul>
+                </div>
+                <p class="privacy-warning">
+                  Anyone with a results link can decode the answers it contains.
+                  Share it only with people you trust. A downloaded JSON export
+                  also contains your individual responses.
+                </p>
+                <button
+                  class="button button--ghost"
+                  type="button"
+                  data-action="clear-data"
+                >
+                  Erase local data
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-grid">
+        <div>
+          <p class="footer-brand">Love Language</p>
+          <p class="footer-note">Dual-channel assessment</p>
+        </div>
+        <div>
+          <p class="eyebrow">Navigate</p>
+          <div class="footer-links">
+            <a href="../">Assessment</a>
+            <a href="../#method">Method</a>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Data</p>
+          <div class="footer-links">
+            <button type="button" data-action="clear-data">
+              Erase local data
+            </button>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Note</p>
+          <p class="footer-note">
+            A self-reflection tool, not a diagnosis. No analytics. No tracking.
+          </p>
+        </div>
+      </div>
+      <div class="shell footer-bottom">
+        <p>Static site · Runs entirely in the browser</p>
+        <p>Receptive / Expressive</p>
+      </div>
+    </footer>
+
+    <dialog
+      id="ai-prompt-dialog"
+      aria-labelledby="ai-prompt-dialog-title"
+      aria-describedby="ai-prompt-dialog-copy"
+    >
+      <div class="dialog-inner">
+        <p class="eyebrow">Before you copy</p>
+        <h2 class="dialog-title" id="ai-prompt-dialog-title">
+          This prompt contains personal results.
+        </h2>
+        <p class="dialog-copy" id="ai-prompt-dialog-copy">
+          We do not recommend pasting this prompt into an AI service while you
+          are signed in to an account. Your profile is personal information.
+          Use a private or incognito window if you want to keep the session
+          separate from your account.
+        </p>
+        <p class="dialog-copy">
+          The prompt contains your calculated profile scores, not your name or
+          item-level answers. Review it before sharing; the AI service you use
+          has its own privacy and retention policies.
+        </p>
+        <div class="dialog-actions">
+          <button
+            class="button button--ghost"
+            id="cancel-ai-prompt"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button
+            class="button button--accent"
+            id="confirm-ai-prompt"
+            type="button"
+          >
+            I understand
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

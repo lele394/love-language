@@ -1,0 +1,171 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  AnswerKeyError,
+  buildShareUrl,
+  decodeAnswerKey,
+  encodeAnswerKey,
+} from "../assets/js/answer-key.js";
+import { answersAllCorrected, realSurvey } from "./helpers.js";
+
+function encodePayload(payload) {
+  return Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+}
+
+test("answer keys round-trip and use only the Base64URL alphabet", () => {
+  const survey = realSurvey();
+  const answers = answersAllCorrected(survey, 4);
+  const key = encodeAnswerKey(survey, answers);
+
+  assert.match(key, /^[A-Za-z0-9_-]+$/);
+  assert.ok(!key.includes("="));
+  assert.ok(!key.includes("+"));
+  assert.ok(!key.includes("/"));
+
+  const decoded = decodeAnswerKey(key, survey);
+  assert.equal(decoded.surveyId, survey.id);
+  assert.deepEqual(decoded.answers, answers);
+});
+
+test("encoding requires every question and a valid response range", () => {
+  const survey = realSurvey();
+  const answers = answersAllCorrected(survey, 4);
+
+  const missing = { ...answers };
+  delete missing[survey.items[0].id];
+  assert.throws(
+    () => encodeAnswerKey(survey, missing),
+    (error) =>
+      error instanceof AnswerKeyError && error.code === "invalid-answers",
+  );
+
+  assert.throws(
+    () =>
+      encodeAnswerKey(survey, {
+        ...answers,
+        [survey.items[0].id]: 7,
+      }),
+    AnswerKeyError,
+  );
+});
+
+test("share URLs preserve the deployment path and replace the query", () => {
+  const url = buildShareUrl(
+    "https://example.github.io/love-language/results/?foo=bar#section",
+    "abc_-123",
+  );
+  assert.equal(
+    url,
+    "https://example.github.io/love-language/results/?answer_key=abc_-123",
+  );
+});
+
+test("empty, malformed, and non-JSON keys fail safely", () => {
+  const survey = realSurvey();
+  assert.throws(
+    () => decodeAnswerKey("", survey),
+    (error) => error instanceof AnswerKeyError && error.code === "missing",
+  );
+  assert.throws(
+    () => decodeAnswerKey("not base64!", survey),
+    (error) => error instanceof AnswerKeyError && error.code === "invalid",
+  );
+  assert.throws(
+    () =>
+      decodeAnswerKey(
+        Buffer.from("this is not json", "utf8").toString("base64url"),
+        survey,
+      ),
+    (error) => error instanceof AnswerKeyError && error.code === "invalid",
+  );
+  assert.throws(
+    () => decodeAnswerKey("a".repeat(21000), survey),
+    (error) => error instanceof AnswerKeyError && error.code === "invalid",
+  );
+});
+
+test("unsupported versions and survey mismatches are rejected clearly", () => {
+  const survey = realSurvey();
+  const answers = answersAllCorrected(survey, 4);
+
+  const future = encodePayload({ v: 99, s: survey.id, a: answers });
+  assert.throws(
+    () => decodeAnswerKey(future, survey),
+    (error) =>
+      error instanceof AnswerKeyError && error.code === "unsupported-version",
+  );
+
+  const other = encodePayload({ v: 1, s: "dual-other", a: answers });
+  assert.throws(
+    () => decodeAnswerKey(other, survey),
+    (error) =>
+      error instanceof AnswerKeyError && error.code === "survey-mismatch",
+  );
+});
+
+test("incomplete, extra, invalid, and non-object answers are rejected", () => {
+  const survey = realSurvey();
+  const answers = answersAllCorrected(survey, 4);
+
+  const missing = { ...answers };
+  delete missing[survey.items[0].id];
+  assert.throws(
+    () =>
+      decodeAnswerKey(
+        encodePayload({ v: 1, s: survey.id, a: missing }),
+        survey,
+      ),
+    (error) => error instanceof AnswerKeyError && error.code === "incomplete",
+  );
+
+  assert.throws(
+    () =>
+      decodeAnswerKey(
+        encodePayload({
+          v: 1,
+          s: survey.id,
+          a: { ...answers, extra: 4 },
+        }),
+        survey,
+      ),
+    (error) =>
+      error instanceof AnswerKeyError && error.code === "survey-mismatch",
+  );
+
+  assert.throws(
+    () =>
+      decodeAnswerKey(
+        encodePayload({
+          v: 1,
+          s: survey.id,
+          a: { ...answers, [survey.items[1].id]: 7 },
+        }),
+        survey,
+      ),
+    (error) =>
+      error instanceof AnswerKeyError && error.code === "invalid-answers",
+  );
+
+  assert.throws(
+    () =>
+      decodeAnswerKey(
+        encodePayload({ v: 1, s: survey.id, a: [1, 2, 3] }),
+        survey,
+      ),
+    AnswerKeyError,
+  );
+});
+
+test("a decoded key contains responses only, never supplied scores", () => {
+  const survey = realSurvey();
+  const answers = answersAllCorrected(survey, 5);
+  const key = encodePayload({
+    v: 1,
+    s: survey.id,
+    a: answers,
+    scores: { fake: 100 },
+  });
+  const decoded = decodeAnswerKey(key, survey);
+  assert.deepEqual(decoded.answers, answers);
+  assert.equal("scores" in decoded, false);
+});

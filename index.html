@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f3f1eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <title>Love Language Assessment — How you give and receive love</title>
+    <meta
+      name="description"
+      content="A dual-channel love language assessment. Measure how you feel loved and how you express love with absolute intensity and relative share. Private, browser-only, and shareable by link."
+    />
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      /* Apply a stored manual theme before first paint. Keep the key in sync with config.js. */
+      (function () {
+        try {
+          var theme = localStorage.getItem("ll.theme.v1");
+          if (theme === "light" || theme === "dark") {
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+        } catch (error) {
+          /* Storage may be unavailable; system preference still applies. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="./assets/css/themes.css" />
+    <link rel="stylesheet" href="./assets/css/base.css" />
+    <link rel="stylesheet" href="./assets/css/layout.css" />
+    <link rel="stylesheet" href="./assets/css/components.css" />
+    <script type="module" src="./assets/js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-name">Love Language</span>
+            <span class="brand-sub">Dual-channel assessment</span>
+          </span>
+        </a>
+        <div class="header-right">
+          <nav class="site-nav" aria-label="Primary">
+            <a class="nav-link nav-link--secondary" href="#method">Method</a>
+            <a class="nav-link nav-link--secondary" href="#privacy">Privacy</a>
+            <a class="nav-link" href="./results/">Results</a>
+          </nav>
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch to dark theme"
+          >
+            <span class="theme-toggle-mark" aria-hidden="true"></span>
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <noscript>
+        <div class="shell">
+          <div class="error-panel">
+            <p class="error-kicker">JavaScript required</p>
+            <h2 class="error-title">This assessment runs entirely in your browser.</h2>
+            <p>
+              Enable JavaScript to load the questionnaire and calculate your
+              profile locally. No answers are sent anywhere.
+            </p>
+          </div>
+        </div>
+      </noscript>
+
+      <section class="intro" id="intro-view" aria-labelledby="intro-title">
+        <div class="shell">
+          <div class="hero-grid">
+            <div>
+              <p class="kicker">
+                <span class="kicker-mark" aria-hidden="true"></span>
+                Psychometric self-assessment · <span id="intro-count">50</span> items
+              </p>
+              <h1 class="hero-title" id="intro-title">
+                How do you<br />give and receive love?
+              </h1>
+            </div>
+            <div class="hero-aside">
+              <p class="hero-lede">
+                Five love languages, measured twice: once for how you feel
+                loved, and once for how you express it. Two metrics reveal both
+                the strength of each need and how you divide your emotional
+                attention.
+              </p>
+              <div class="hero-actions">
+                <button
+                  class="button button--accent"
+                  id="start-button"
+                  type="button"
+                  disabled
+                >
+                  <span id="start-label">Begin assessment</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <button
+                  class="button button--ghost"
+                  id="restart-start-button"
+                  type="button"
+                  data-action="restart"
+                  hidden
+                >
+                  Start over
+                </button>
+              </div>
+              <p class="resume-note" id="resume-note" role="status" hidden></p>
+              <dl class="hero-meta">
+                <div>
+                  <dt>Time</dt>
+                  <dd><span id="intro-duration">10</span> min</dd>
+                </div>
+                <div>
+                  <dt>Scale</dt>
+                  <dd>6-point</dd>
+                </div>
+                <div>
+                  <dt>Privacy</dt>
+                  <dd>On-device</dd>
+                </div>
+              </dl>
+              <p class="microcopy">
+                No account, no server, no analytics. Progress saves
+                automatically in this browser.
+              </p>
+            </div>
+          </div>
+
+          <p class="app-status" id="app-status" role="status">
+            Loading questionnaire…
+          </p>
+          <div class="notice" id="restore-notice" role="status" hidden></div>
+          <div class="error-panel" id="app-error" role="alert" hidden></div>
+        </div>
+      </section>
+
+      <section
+        class="quiz"
+        id="quiz-view"
+        aria-labelledby="quiz-title"
+        hidden
+      >
+        <div class="shell quiz-layout">
+          <aside class="quiz-aside">
+            <div class="quiz-aside-top">
+              <p class="eyebrow" id="quiz-part">Part 1 of 2 — Receptive</p>
+              <h1 class="quiz-title" id="quiz-title">How you feel loved</h1>
+              <p class="quiz-instruction" id="quiz-instruction">
+                Answer for how loved you actually feel.
+              </p>
+            </div>
+
+            <div class="progress-block">
+              <div class="progress-labels">
+                <span id="progress-text">
+                  Question <span id="progress-current">1</span> /
+                  <span id="progress-total">50</span>
+                </span>
+                <span id="progress-percent">3%</span>
+              </div>
+              <div
+                class="progress-track"
+                id="progress-bar"
+                role="progressbar"
+                aria-labelledby="progress-text"
+                aria-valuemin="1"
+                aria-valuemax="50"
+                aria-valuenow="1"
+              >
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+              <p class="progress-detail">
+                <span id="answered-count">0</span> answered ·
+                <span id="save-status" role="status" aria-live="polite"
+                  >Not saved yet</span
+                >
+              </p>
+            </div>
+
+            <p class="part-note" id="part-note" hidden></p>
+          </aside>
+
+          <div class="question-panel">
+            <form id="question-form" novalidate>
+              <fieldset class="question-fieldset" aria-labelledby="question-text">
+                <legend class="sr-only">Response</legend>
+                <p class="question-caption" id="question-caption">
+                  Receptive · Input
+                </p>
+                <h2 class="question-text" id="question-text" tabindex="-1"></h2>
+                <p class="scale-note">
+                  1 = completely untrue · 6 = completely true
+                </p>
+                <div class="options" id="options"></div>
+              </fieldset>
+            </form>
+
+            <div class="quiz-nav">
+              <button
+                class="button button--ghost"
+                id="prev-button"
+                type="button"
+                disabled
+              >
+                ← Previous
+              </button>
+              <p class="keyboard-hint">
+                Keys <kbd>1</kbd>–<kbd>6</kbd> answer · <kbd>P</kbd> /
+                <kbd>N</kbd> move
+              </p>
+              <button
+                class="button button--accent"
+                id="next-button"
+                type="button"
+                disabled
+              >
+                <span id="next-label">Next</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="complete"
+        id="complete-view"
+        aria-labelledby="complete-title"
+        hidden
+      >
+        <div class="shell">
+          <div class="complete-panel">
+            <div>
+              <p class="eyebrow">Assessment complete</p>
+              <h1 class="complete-title" id="complete-title">
+                All <span id="complete-count">50</span> answers are saved.
+              </h1>
+              <p class="complete-lede">
+                Your two profiles are calculated locally from these answers.
+                Open the results now, review your responses, or start again.
+              </p>
+              <p class="microcopy complete-status" id="complete-status"></p>
+            </div>
+            <div class="complete-actions">
+              <button
+                class="button button--accent"
+                id="view-results-button"
+                type="button"
+              >
+                View results <span aria-hidden="true">→</span>
+              </button>
+              <button
+                class="button button--ghost"
+                id="review-button"
+                type="button"
+              >
+                Review answers
+              </button>
+              <button
+                class="button button--ghost"
+                type="button"
+                data-action="restart"
+              >
+                Start over
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">Method</p>
+            <div>
+              <h2 id="method-title">
+                Two channels. Two metrics. No forced ranking.
+              </h2>
+              <p class="section-lead">
+                Traditional love language quizzes force a zero-sum choice.
+                This assessment separates how you decode affection from how you
+                encode it, then reports both an absolute intensity and a
+                relative share for each language.
+              </p>
+            </div>
+          </div>
+
+          <div class="method-grid">
+            <article class="method-item">
+              <p class="eyebrow">01</p>
+              <h3>Receptive profile</h3>
+              <p>
+                Input. Which forms of care register most strongly when you are
+                on the receiving end? This is the profile of emotional need.
+              </p>
+            </article>
+            <article class="method-item">
+              <p class="eyebrow">02</p>
+              <h3>Expressive profile</h3>
+              <p>
+                Output. Which forms of care do you instinctively offer? The two
+                profiles are scored independently, so they can differ.
+              </p>
+            </article>
+            <article class="method-item">
+              <p class="eyebrow">03</p>
+              <h3>Two metrics</h3>
+              <p>
+                Absolute intensity shows how strongly a language registers on
+                its own. Relative share shows how the five languages divide
+                100% of a profile.
+              </p>
+            </article>
+          </div>
+
+          <div class="formula-block">
+            <p class="eyebrow">Scoring</p>
+            <div>
+              <div class="formula-list">
+                <p class="formula">A_L = ((x̄_L − 1) / (6 − 1)) × 100</p>
+                <p class="formula">R_L = (x̄_L / Σ x̄) × 100</p>
+                <p class="formula">x_corrected = 7 − x_raw</p>
+              </div>
+              <p class="formula-note">
+                Each language mean is unit-weighted across its own items, so
+                unequal item counts cannot inflate a category. The 50-item
+                default bank has five items per subscale, one negatively keyed
+                item per subscale (20%), and questions interleaved across
+                languages. Responses use a six-point scale with no neutral
+                midpoint.
+              </p>
+            </div>
+          </div>
+
+          <div class="interpretation">
+            <h3>Reading the bands</h3>
+            <p class="formula-note">
+              Absolute intensity can be read as a descriptive band. The method
+              defines the arithmetic and illustrates these words; the exact
+              boundaries are a presentation convention used consistently here.
+            </p>
+            <ul class="band-list">
+              <li><span>0–59</span>Low priority</li>
+              <li><span>60–79</span>Moderate</li>
+              <li><span>80–89</span>Strong</li>
+              <li><span>90–100</span>Essential</li>
+            </ul>
+            <p class="disclaimer">
+              Love languages are a communication heuristic, not a comprehensive
+              theory of relationships. This is a structured self-reflection
+              tool, not a diagnosis or a substitute for professional
+              relationship counselling. Scores are self-report and can change
+              with context and time.
+            </p>
+          </div>
+
+          <div class="data-warnings" id="survey-warnings" hidden></div>
+        </div>
+      </section>
+
+      <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+        <div class="shell section-head">
+          <p class="eyebrow">Privacy</p>
+          <div>
+            <h2 id="privacy-title">Your answers stay in this browser.</h2>
+            <div class="privacy-grid">
+              <p>
+                The questionnaire, scoring, and exports all run locally. There
+                is no backend, account system, analytics, or third-party
+                tracking. Progress is stored in this browser's localStorage so a
+                reload does not erase it.
+              </p>
+              <ul class="plain-list">
+                <li>No name, email, or account required</li>
+                <li>No answers transmitted to a server</li>
+                <li>No third-party scripts or fonts</li>
+                <li>Progress can be erased at any time</li>
+              </ul>
+            </div>
+            <p class="privacy-warning">
+              Sharing a results link shares the encoded answers in the URL.
+              Base64 is encoding, not encryption; anyone with the link can
+              decode the responses. No identifying information is included in
+              the key.
+            </p>
+            <button
+              class="button button--ghost"
+              type="button"
+              data-action="clear-data"
+            >
+              Erase local data
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-grid">
+        <div>
+          <p class="footer-brand">Love Language</p>
+          <p class="footer-note">Dual-channel assessment</p>
+        </div>
+        <div>
+          <p class="eyebrow">Navigate</p>
+          <div class="footer-links">
+            <a href="#method">Method</a>
+            <a href="#privacy">Privacy</a>
+            <a href="./results/">Results</a>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Data</p>
+          <div class="footer-links">
+            <button type="button" data-action="clear-data">
+              Erase local data
+            </button>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Note</p>
+          <p class="footer-note">
+            A self-reflection tool, not a diagnosis. No analytics. No tracking.
+          </p>
+        </div>
+      </div>
+      <div class="shell footer-bottom">
+        <p>Static site · Runs entirely in the browser</p>
+        <p>Receptive / Expressive</p>
+      </div>
+    </footer>
+
+    <dialog id="restart-dialog" aria-labelledby="restart-title">
+      <div class="dialog-inner">
+        <p class="eyebrow">Start over</p>
+        <h2 class="dialog-title" id="restart-title">
+          Erase your saved answers?
+        </h2>
+        <p class="dialog-copy">
+          This removes your questionnaire progress from this browser and starts
+          a new assessment. Any results link you have already copied will still
+          work.
+        </p>
+        <div class="dialog-actions">
+          <button
+            class="button button--ghost"
+            id="cancel-restart"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button
+            class="button button--accent"
+            id="confirm-restart"
+            type="button"
+          >
+            Erase and restart
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

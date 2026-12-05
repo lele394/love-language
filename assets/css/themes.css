@@ -1,0 +1,109 @@
+/* Theme tokens. All theme-dependent colour lives here. */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f3f1eb;
+  --surface: #fbfaf7;
+  --surface-2: #e9e6de;
+  --ink: #12110f;
+  --ink-2: #45433e;
+  --muted: #6a6760;
+  --rule: #cfcbc2;
+  --rule-strong: #12110f;
+  --accent: #c62b1c;
+  --accent-hover: #a82115;
+  --accent-ink: #fffaf3;
+  --focus: #1a4fd6;
+  --error: #8f2418;
+  --error-bg: #f4e2dd;
+  --success: #2b5c3a;
+  --cat-1: #c62b1c;
+  --cat-2: #4c6278;
+  --cat-3: #9a6b1f;
+  --cat-4: #8b8174;
+  --cat-5: #191814;
+
+  --font-sans: "Helvetica Neue", Helvetica, Arial, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --max-width: 1380px;
+  --hairline: 1px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --bg: #0d0d0c;
+    --surface: #151513;
+    --surface-2: #1e1d1a;
+    --ink: #f2efe8;
+    --ink-2: #cdc8bf;
+    --muted: #9a958c;
+    --rule: #37342e;
+    --rule-strong: #f2efe8;
+    --accent: #ff6753;
+    --accent-hover: #ff8574;
+    --accent-ink: #14100e;
+    --focus: #94b7ff;
+    --error: #ff9a8b;
+    --error-bg: #2a1411;
+    --success: #98d3a8;
+    --cat-1: #ff6753;
+    --cat-2: #8fb2d4;
+    --cat-3: #d6a94e;
+    --cat-4: #b8b0a2;
+    --cat-5: #f2efe8;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d0d0c;
+  --surface: #151513;
+  --surface-2: #1e1d1a;
+  --ink: #f2efe8;
+  --ink-2: #cdc8bf;
+  --muted: #9a958c;
+  --rule: #37342e;
+  --rule-strong: #f2efe8;
+  --accent: #ff6753;
+  --accent-hover: #ff8574;
+  --accent-ink: #14100e;
+  --focus: #94b7ff;
+  --error: #ff9a8b;
+  --error-bg: #2a1411;
+  --success: #98d3a8;
+  --cat-1: #ff6753;
+  --cat-2: #8fb2d4;
+  --cat-3: #d6a94e;
+  --cat-4: #b8b0a2;
+  --cat-5: #f2efe8;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f3f1eb;
+  --surface: #fbfaf7;
+  --surface-2: #e9e6de;
+  --ink: #12110f;
+  --ink-2: #45433e;
+  --muted: #6a6760;
+  --rule: #cfcbc2;
+  --rule-strong: #12110f;
+  --accent: #c62b1c;
+  --accent-hover: #a82115;
+  --accent-ink: #fffaf3;
+  --focus: #1a4fd6;
+  --error: #8f2418;
+  --error-bg: #f4e2dd;
+  --success: #2b5c3a;
+  --cat-1: #c62b1c;
+  --cat-2: #4c6278;
+  --cat-3: #9a6b1f;
+  --cat-4: #8b8174;
+  --cat-5: #191814;
+}
