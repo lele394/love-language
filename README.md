@@ -260,14 +260,42 @@ The URL format is:
 - The generated prompt contains both profiles, relative shares, absolute intensities, bands, ties, a full “how to read” section, and instructions that keep the AI non-diagnostic. It contains aggregated scores only — no name, item-level responses, or answer key.
 - The prompt can be copied with one button and reviewed in a scrollable plain-text block before sharing.
 - The AI feature lives in its own centered section with a short title, description, and centered actions.
-- Share link, JSON export, human-readable text report, and print/PDF are available from the results page.
+- **Share results** sits below the two profile cards and above “How to read it”. It asks for an optional name (maximum 50 characters), Base64URL-encodes it, and appends it to the results URL as `&name=…`. The address bar is updated and the link is copied. The comparison page uses that name instead of “A” or “B”.
+- JSON export, human-readable text report, and print/PDF are available from the results page.
 - A dedicated **Method & data** page explains the scale, formulas, safeguards, bands, and limits, and renders either form’s item bank with each item’s derived unit weight (`1 / k_L`) live from the CSVs.
 - The JSON export contains individual responses, corrected responses, both profiles, the formulas, and a disclaimer.
 - The text report is a fixed-width, human-readable profile summary.
 
 ### Sharing warning
 
-Base64 is encoding, **not encryption**. A results URL contains the responses. No name, email, or other identifying information is included, but anyone with the link can decode the answers. The UI states this next to the share controls.
+Base64 is encoding, **not encryption**. A results URL contains the responses. No account or email is included, but anyone with the link can decode the answers. An optional display name is also Base64URL-encoded in the link, not encrypted. The UI states this next to the share controls.
+
+### Partner comparison
+
+`/compare/` compares two result keys locally, using the same decoding, scoring, and presentation code as the results page.
+
+The comparison URL keeps both keys in the hash so they are not sent to the server:
+
+```text
+/compare/#a=KEY_A&b=KEY_B&an=NAME_A&bn=NAME_B
+```
+
+`an` and `bn` are optional Base64URL-encoded display names. When absent, the page falls back to “A” and “B”.
+
+The results page has a **Compare with a partner** action that preloads A (including A’s share name, if present) and leaves B to be pasted. The comparison page also works as a blank two-input form. Pasting a named results link into either field carries that name into the comparison.
+
+For each channel, the page renders a diverging chart: zero in the middle, A's bars to the left, B's bars to the right, with each love language in its own colour. The delta is shown in percentage points and labelled with the person who scores higher. A toggle switches between **relative share** (the default, within-person priority) and **absolute intensity** (the raw 0–100 score).
+
+After the receptive and expressive charts, an **Expression ↔ reception match** section adds two more diverging charts:
+
+- A's receptive needs vs B's expressive profile.
+- B's receptive needs vs A's expressive profile.
+
+Left means the receiver needs more than the giver expresses; right means the giver expresses more than the receiver needs. Zero is a match. Each chart also states its closest match and largest gap. The same relative/absolute toggle applies to both match charts.
+
+The page does not compute a compatibility score. It reports descriptive differences, largest gaps, and the usual self-report/mixed-form limits. Fast and deep forms can be compared, with a note that the deep form has different precision. Comparison links contain both answer keys and any names; they are not encrypted.
+
+The landing page has a **Compare two results** button. The primary navigation is the same on every page — Assessment, Method, Compare, Results, Privacy — with the current page marked and Privacy linking to that page’s privacy/limits section.
 
 ---
 
@@ -293,6 +321,7 @@ The site sets `referrer` to `no-referrer`, uses no external fonts or scripts, an
 /
 ├── index.html                  Landing, questionnaire, completion, method summary, privacy
 ├── results/index.html          Shareable, locally recalculated results
+├── compare/index.html          Two-link profile comparison with diverging charts
 ├── method/index.html           Full method explanation + live fast/deep item banks and weights
 ├── assets/
 │   ├── css/
@@ -300,6 +329,7 @@ The site sets `referrer` to `no-referrer`, uses no external fonts or scripts, an
 │   │   ├── base.css            Reset, typography, focus, accessibility primitives
 │   │   ├── layout.css          Editorial grid, page structure, responsive layout
 │   │   ├── components.css      Buttons, answer controls, profiles, dialogs, print
+│   │   ├── compare.css         Diverging comparison charts and comparison layout
 │   │   └── method.css          Method page, scale table, weight cards, item banks
 │   ├── js/
 │   │   ├── config.js           Forms, channels, languages, scale, bands, storage keys
@@ -309,9 +339,12 @@ The site sets `referrer` to `no-referrer`, uses no external fonts or scripts, an
 │   │   ├── interpretation.js   Presentation-only band and formatting helpers
 │   │   ├── ai-prompt.js        Local, non-diagnostic AI explanation prompt builder
 │   │   ├── answer-key.js       Compact binary answer keys + legacy JSON + strict validation
+│   │   ├── share-name.js       Optional 50-character display names for shared links
 │   │   ├── storage.js          Versioned localStorage progress
 │   │   ├── presentation.js     Score → display view model
 │   │   ├── report.js           JSON export and human-readable text report
+│   │   ├── compare-model.js    Pure per-language comparison deltas and highlights
+│   │   ├── compare.js          Comparison page controller
 │   │   ├── questionnaire.js    One-question-at-a-time UI controller
 │   │   ├── results.js          Results page controller
 │   │   ├── method-page.js      Live fast/deep item banks, subscale counts, derived weights
@@ -354,10 +387,12 @@ The suite uses Node's built-in test runner and has no dependencies. It covers:
 - Fast/deep bank structure, 100 scored items, 20 reverse keys
 - Reverse correction, scale endpoints, the method's formula examples, unequal item counts, ties, incomplete/invalid answer rejection
 - Answer-key round trips, compact binary layout, legacy JSON keys, Base64URL alphabet, malformed/unsupported keys, survey mismatch, incomplete keys, extra keys, invalid ranges, fast/deep separation
+- Share-name encoding/decoding, trimming, 50-character cap, Unicode, invalid payloads, and URL parameter handling
 - Survey identity determinism, interleaving, order validation, resume logic
 - Progress persistence, corruption handling, storage unavailability, form-specific keys, clearing
 - Interpretation band boundaries and report/export construction
 - AI prompt construction, privacy exclusions, metric explanations, and tie handling
+- Comparison deltas, leaders, summary top languages, highlights, ties, safe scale maxima, and expression↔reception match rows
 
 Manual/browser checks performed during development:
 
@@ -367,6 +402,10 @@ Manual/browser checks performed during development:
 - keyboard shortcuts (`1`–`6`, `P`, `N`, arrows outside the option group)
 - completion state and generation of a shareable results key
 - shared key opens directly and survives reload
+- two-link comparison renders both channels, switches metrics, copies the hash link, and rejects invalid keys
+- expression↔reception match charts render for both people and follow the relative/absolute toggle
+- share-results sits below both profile cards, asks for an optional name, appends it to the link, preserves it through the compare button, and falls back to A/B when absent
+- primary navigation is identical on landing, method, results, and compare pages; the current page is marked and Privacy points to the local limits section
 - fast/deep selector changes item count, time estimate, progress total, and saved progress
 - deep form presents 100 scored questions
 - method page switches between fast and deep, computes each subscale’s item weight, and lists both banks

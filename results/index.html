@@ -48,7 +48,9 @@
         <div class="header-right">
           <nav class="site-nav" aria-label="Primary">
             <a class="nav-link" href="../">Assessment</a>
-            <a class="nav-link nav-link--secondary" href="../method/">Method</a>
+            <a class="nav-link" href="../method/">Method</a>
+            <a class="nav-link" href="../compare/">Compare</a>
+            <a class="nav-link" href="./" aria-current="page">Results</a>
             <a class="nav-link nav-link--secondary" href="#privacy">Privacy</a>
           </nav>
           <button
@@ -94,7 +96,8 @@
           <nav class="mobile-nav" aria-label="Mobile navigation">
             <a href="../">Assessment</a>
             <a href="../method/">Method</a>
-            <a href="../results/">Results</a>
+            <a href="../compare/">Compare</a>
+            <a href="../results/" aria-current="page">Results</a>
             <a href="#privacy">Privacy</a>
             <a
               href="https://github.com/lele394/love-language"
@@ -232,6 +235,21 @@
           <div id="results-body" hidden>
             <div class="profile-grid" id="results-profiles"></div>
 
+            <div class="results-share-row">
+              <button
+                class="button button--accent"
+                id="share-results"
+                type="button"
+              >
+                Share results
+              </button>
+            </div>
+            <p
+              class="action-status results-share-status"
+              id="share-status"
+              role="status"
+            ></p>
+
             <div class="results-note">
               <p class="eyebrow">How to read it</p>
               <div>
@@ -296,13 +314,6 @@
                 Share and export
               </h2>
               <button
-                class="button button--accent"
-                id="copy-link"
-                type="button"
-              >
-                Copy results link
-              </button>
-              <button
                 class="button button--ghost"
                 id="download-json"
                 type="button"
@@ -322,6 +333,13 @@
                 type="button"
               >
                 Print / PDF
+              </button>
+              <button
+                class="button button--ghost"
+                id="compare-profile"
+                type="button"
+              >
+                Compare with a partner
               </button>
               <p class="action-status" id="action-status" role="status"></p>
             </section>
@@ -457,6 +475,8 @@
           <div class="footer-links">
             <a href="../">Assessment</a>
             <a href="../method/">Method</a>
+            <a href="../compare/">Compare</a>
+            <a href="./" aria-current="page">Results</a>
           </div>
         </div>
         <div>
@@ -479,6 +499,48 @@
         <p>Receptive / Expressive</p>
       </div>
     </footer>
+
+    <dialog id="share-dialog" aria-labelledby="share-dialog-title">
+      <form class="dialog-inner" id="share-form">
+        <p class="eyebrow">Share results</p>
+        <h2 class="dialog-title" id="share-dialog-title">
+          Add your name to the link?
+        </h2>
+        <p class="dialog-copy">
+          Optional. The comparison page will use this name instead of “A” or
+          “B”. The name is encoded in the URL, not encrypted.
+        </p>
+        <label class="field-label field-label--block" for="share-name"
+          >Name</label
+        >
+        <input
+          class="input"
+          id="share-name"
+          name="share-name"
+          type="text"
+          maxlength="50"
+          autocomplete="nickname"
+          aria-describedby="share-name-hint share-name-error"
+          placeholder="e.g. Sam"
+        />
+        <p class="dialog-copy" id="share-name-hint">
+          Maximum 50 characters. Leave blank to share without a name.
+        </p>
+        <p class="field-error" id="share-name-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button
+            class="button button--ghost"
+            id="cancel-share"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button class="button button--accent" type="submit">
+            Create link
+          </button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog
       id="ai-prompt-dialog"

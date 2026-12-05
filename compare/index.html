@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f3f1eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <meta name="robots" content="noindex" />
+    <title>Compare two profiles — Love Language Assessment</title>
+    <meta
+      name="description"
+      content="Compare two love-language result links locally. See which languages each person ranks higher, with a diverging chart and no server-side processing."
+    />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      /* Apply a stored manual theme before first paint. Keep the key in sync with config.js. */
+      (function () {
+        try {
+          var theme = localStorage.getItem("ll.theme.v1");
+          if (theme === "light" || theme === "dark") {
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+        } catch (error) {
+          /* Storage may be unavailable; system preference still applies. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../assets/css/themes.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/compare.css" />
+    <script type="module" src="../assets/js/compare.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-name">Love Language</span>
+            <span class="brand-sub">Dual-channel assessment</span>
+          </span>
+        </a>
+        <div class="header-right">
+          <nav class="site-nav" aria-label="Primary">
+            <a class="nav-link" href="../">Assessment</a>
+            <a class="nav-link" href="../method/">Method</a>
+            <a class="nav-link" href="./" aria-current="page">Compare</a>
+            <a class="nav-link" href="../results/">Results</a>
+            <a class="nav-link nav-link--secondary" href="#compare-limits">Privacy</a>
+          </nav>
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch to dark theme"
+          >
+            <span class="theme-toggle-mark" aria-hidden="true"></span>
+            <span id="theme-toggle-label" data-theme-label>Dark</span>
+          </button>
+          <a
+            class="github-link"
+            href="https://github.com/lele394/love-language"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            title="View source on GitHub"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+          </a>
+          <button
+            class="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span class="menu-toggle-icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu" hidden>
+        <div class="shell mobile-menu-inner">
+          <nav class="mobile-nav" aria-label="Mobile navigation">
+            <a href="../">Assessment</a>
+            <a href="../method/">Method</a>
+            <a href="./" aria-current="page">Compare</a>
+            <a href="../results/">Results</a>
+            <a href="#compare-limits">Privacy</a>
+            <a
+              href="https://github.com/lele394/love-language"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub repository ↗</a
+            >
+          </nav>
+          <div class="mobile-menu-actions">
+            <button
+              class="theme-toggle"
+              type="button"
+              data-theme-toggle
+              aria-label="Switch to dark theme"
+            >
+              <span class="theme-toggle-mark" aria-hidden="true"></span>
+              <span data-theme-label>Dark</span>
+            </button>
+            <button
+              class="button button--ghost"
+              type="button"
+              data-action="clear-data"
+            >
+              Erase local data
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <noscript>
+        <div class="shell">
+          <div class="error-panel">
+            <p class="error-kicker">JavaScript required</p>
+            <h2 class="error-title">Comparisons run in your browser.</h2>
+            <p>
+              Enable JavaScript to decode both answer keys and compare the two
+              profiles locally. Nothing is sent to a server.
+            </p>
+          </div>
+        </div>
+      </noscript>
+
+      <section class="results-hero" aria-labelledby="compare-title">
+        <div class="shell">
+          <p class="kicker">
+            <span class="kicker-mark" aria-hidden="true"></span>
+            Two profiles, one view
+          </p>
+          <h1 class="results-title" id="compare-title">Compare two results.</h1>
+          <p class="results-lede">
+            Paste two result links. Both keys are decoded and scored in this
+            browser, then the profiles are plotted against each other.
+          </p>
+        </div>
+      </section>
+
+      <section class="results-main compare-main" aria-label="Profile comparison">
+        <div class="shell">
+          <div class="compare-panel">
+            <div class="compare-inputs">
+              <label class="compare-input" for="key-a">
+                <span class="eyebrow">Profile A</span>
+                <span class="compare-input-hint">
+                  Paste A's result link or answer key.
+                </span>
+                <textarea
+                  class="textarea compare-textarea"
+                  id="key-a"
+                  name="key-a"
+                  rows="2"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  placeholder="https://…/results/?answer_key=…"
+                ></textarea>
+              </label>
+              <label class="compare-input" for="key-b">
+                <span class="eyebrow">Profile B</span>
+                <span class="compare-input-hint">
+                  Paste B's result link or answer key.
+                </span>
+                <textarea
+                  class="textarea compare-textarea"
+                  id="key-b"
+                  name="key-b"
+                  rows="2"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  placeholder="https://…/results/?answer_key=…"
+                ></textarea>
+              </label>
+            </div>
+
+            <div class="compare-actions">
+              <button
+                class="button button--accent"
+                id="compare-button"
+                type="button"
+              >
+                Compare profiles
+              </button>
+              <button
+                class="button button--ghost"
+                id="clear-button"
+                type="button"
+              >
+                Clear
+              </button>
+              <p class="action-status" id="compare-status" role="status"></p>
+            </div>
+
+            <div
+              class="error-panel"
+              id="compare-error"
+              role="alert"
+              hidden
+            ></div>
+          </div>
+
+          <section
+            id="compare-results"
+            class="compare-results"
+            aria-live="polite"
+            hidden
+          >
+            <div class="compare-summary" id="compare-summary"></div>
+
+            <div class="compare-toolbar">
+              <div>
+                <p class="eyebrow">Difference</p>
+                <p class="compare-toolbar-note" id="compare-metric-note">
+                  Relative share, in percentage points.
+                </p>
+              </div>
+              <div
+                class="segmented"
+                role="group"
+                aria-label="Comparison metric"
+              >
+                <button
+                  type="button"
+                  class="segmented-button is-active"
+                  data-metric="relative"
+                  aria-pressed="true"
+                >
+                  Relative share
+                </button>
+                <button
+                  type="button"
+                  class="segmented-button"
+                  data-metric="absolute"
+                  aria-pressed="false"
+                >
+                  Absolute intensity
+                </button>
+              </div>
+            </div>
+
+            <div id="compare-charts"></div>
+
+            <div class="results-note" id="compare-highlights"></div>
+
+            <div class="results-note" id="compare-limits">
+              <p class="eyebrow">Limits</p>
+              <div>
+                <p>
+                  This is a descriptive comparison, not a compatibility score or
+                  a diagnosis. Bars show who scored higher on each language, not
+                  who is right for whom.
+                </p>
+                <ul class="plain-list">
+                  <li>
+                    Relative share is within-person. A percentage-point
+                    difference describes how each person divides their own
+                    profile, not a population percentile.
+                  </li>
+                  <li>
+                    Absolute intensity is affected by response style. A person
+                    who rates everything high will show higher absolute scores
+                    across languages.
+                  </li>
+                  <li>
+                    Fast and deep forms can be compared, but the deep form uses
+                    ten items per subscale and has different precision.
+                  </li>
+                  <li>
+                    A comparison link contains both people's encoded answers
+                    and any optional names. Base64 is encoding, not encryption.
+                    Share it only with consent.
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="compare-actions compare-actions--footer">
+              <button
+                class="button button--accent"
+                id="copy-compare"
+                type="button"
+              >
+                Copy comparison link
+              </button>
+              <button
+                class="button button--ghost"
+                id="print-compare"
+                type="button"
+              >
+                Print / PDF
+              </button>
+              <button
+                class="button button--ghost"
+                id="clear-results"
+                type="button"
+              >
+                Clear results
+              </button>
+              <p
+                class="action-status"
+                id="compare-action-status"
+                role="status"
+              ></p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-grid">
+        <div>
+          <p class="footer-brand">Love Language</p>
+          <p class="footer-note">Dual-channel assessment</p>
+        </div>
+        <div>
+          <p class="eyebrow">Navigate</p>
+          <div class="footer-links">
+            <a href="../">Assessment</a>
+            <a href="../method/">Method</a>
+            <a href="./" aria-current="page">Compare</a>
+            <a href="../results/">Results</a>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Data</p>
+          <div class="footer-links">
+            <button type="button" data-action="clear-data">
+              Erase local data
+            </button>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Note</p>
+          <p class="footer-note">
+            A self-reflection tool, not a diagnosis. No analytics. No tracking.
+          </p>
+        </div>
+      </div>
+      <div class="shell footer-bottom">
+        <p>Static site · Runs entirely in the browser</p>
+        <p>Receptive / Expressive</p>
+      </div>
+    </footer>
+  </body>
+</html>

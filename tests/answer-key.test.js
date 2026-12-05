@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   AnswerKeyError,
+  buildCompareUrl,
   buildShareUrl,
   decodeAnswerKey,
   encodeAnswerKey,
@@ -143,6 +144,30 @@ test("encoding requires every question and a valid response range", () => {
         [survey.items[0].id]: 7,
       }),
     AnswerKeyError,
+  );
+});
+
+test("comparison URLs keep both keys in the hash", () => {
+  assert.equal(
+    buildCompareUrl(
+      "https://example.github.io/love-language/compare/?foo=bar#old",
+      "abc_-123",
+      "def_-456",
+    ),
+    "https://example.github.io/love-language/compare/#a=abc_-123&b=def_-456",
+  );
+  assert.equal(
+    buildCompareUrl("https://example.github.io/love-language/compare/", "abc"),
+    "https://example.github.io/love-language/compare/#a=abc",
+  );
+  assert.equal(
+    buildCompareUrl(
+      "https://example.github.io/love-language/compare/",
+      "abc",
+      "def",
+      { a: "Sam", b: "Alex" },
+    ),
+    "https://example.github.io/love-language/compare/#a=abc&b=def&an=U2Ft&bn=QWxleA",
   );
 });
 

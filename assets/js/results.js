@@ -10,6 +10,7 @@ import { buildAiPrompt } from "./ai-prompt.js";
 import { FORMS } from "./config.js";
 import { isComplete, loadForms } from "./survey.js";
 import {
+  buildCompareUrl,
   buildShareUrl,
   decodeAnswerKey,
   encodeAnswerKey,
@@ -23,6 +24,12 @@ import {
   reportFilename,
 } from "./report.js";
 import { loadProgress } from "./storage.js";
+import {
+  appendShareName,
+  decodeShareName,
+  MAX_SHARE_NAME_LENGTH,
+  normalizeShareName,
+} from "./share-name.js";
 import { initClearDataButtons } from "./local-data.js";
 import { initMobileMenu } from "./nav.js";
 import {
@@ -44,6 +51,7 @@ const state = {
   score: null,
   viewModel: null,
   key: null,
+  shareName: "",
   localAnswers: null,
   localSurvey: null,
   localForm: null,
@@ -67,10 +75,17 @@ function collectRefs() {
   refs.importForm = document.getElementById("import-form");
   refs.importInput = document.getElementById("import-key");
   refs.importError = document.getElementById("import-error");
-  refs.copy = document.getElementById("copy-link");
+  refs.share = document.getElementById("share-results");
+  refs.shareDialog = document.getElementById("share-dialog");
+  refs.shareForm = document.getElementById("share-form");
+  refs.shareName = document.getElementById("share-name");
+  refs.shareNameError = document.getElementById("share-name-error");
+  refs.shareStatus = document.getElementById("share-status");
+  refs.cancelShare = document.getElementById("cancel-share");
   refs.json = document.getElementById("download-json");
   refs.report = document.getElementById("download-report");
   refs.print = document.getElementById("print-report");
+  refs.compare = document.getElementById("compare-profile");
   refs.actionStatus = document.getElementById("action-status");
   refs.aiExplainer = document.getElementById("ai-explainer");
   refs.aiPromptButton = document.getElementById("generate-ai-prompt");
@@ -123,6 +138,10 @@ function setStatus(node, message, tone = "") {
 
 function setActionStatus(message, tone = "") {
   setStatus(refs.actionStatus, message, tone);
+}
+
+function setShareStatus(message, tone = "") {
+  setStatus(refs.shareStatus, message, tone);
 }
 
 function setAiPromptStatus(message, tone = "") {
@@ -368,6 +387,7 @@ function renderResults() {
     }
 
     show(refs.meta);
+    updateSharedNameMeta();
   }
 
   if (refs.quality) {
@@ -391,6 +411,7 @@ function renderResults() {
 
   document.title = "Your love language profile — Love Language Assessment";
   setActionStatus("");
+  setShareStatus("");
 }
 
 function showEmptyState() {
@@ -487,6 +508,17 @@ function openKey(key) {
   }
 }
 
+function extractShareName(input) {
+  const value = input.trim();
+  if (!value) return "";
+  try {
+    const url = new URL(value, globalThis.location.href);
+    return decodeShareName(url.searchParams.get("name"));
+  } catch {
+    return "";
+  }
+}
+
 function extractAnswerKey(input) {
   const value = input.trim().replace(/\s+/g, "");
   if (!value) {
@@ -535,24 +567,105 @@ function clearImportError() {
   refs.importInput?.removeAttribute("aria-invalid");
 }
 
-function bindActions() {
-  refs.copy?.addEventListener("click", async () => {
-    if (!state.key) return;
-    let key = state.key;
-    try {
-      key = encodeAnswerKey(state.survey, state.answers);
-      state.key = key;
-    } catch {
-      // Fall back to the key that was loaded.
-    }
-    const url = buildShareUrl(canonicalResultsUrl(), key);
-    const copied = await copyText(url);
-    setActionStatus(
-      copied
-        ? "Results link copied to the clipboard."
-        : "Could not copy automatically. Select the URL in the address bar instead.",
-      copied ? "success" : "error",
+function setShareNameError(message = "") {
+  if (!refs.shareNameError) return;
+  refs.shareNameError.textContent = message;
+  refs.shareNameError.hidden = !message;
+  refs.shareName?.setAttribute("aria-invalid", message ? "true" : "false");
+}
+
+function currentResultKey() {
+  let key = state.key;
+  try {
+    key = encodeAnswerKey(state.survey, state.answers);
+    state.key = key;
+  } catch {
+    // Fall back to the key that was loaded.
+  }
+  return key;
+}
+
+function openShareDialog() {
+  if (!state.survey || !state.answers) return;
+  setShareNameError("");
+  setShareStatus("");
+  if (refs.shareName) {
+    refs.shareName.value = state.shareName;
+  }
+
+  if (typeof refs.shareDialog?.showModal === "function") {
+    refs.shareDialog.showModal();
+    refs.shareName?.focus();
+    refs.shareName?.select();
+    return;
+  }
+
+  const name = globalThis.prompt(
+    "Name for this results link (optional, max 50 characters):",
+    state.shareName,
+  );
+  if (name !== null) shareWithName(name);
+}
+
+async function shareWithName(rawName) {
+  const trimmed = String(rawName ?? "").trim();
+  if (Array.from(trimmed).length > MAX_SHARE_NAME_LENGTH) {
+    setShareNameError(
+      `Names are limited to ${MAX_SHARE_NAME_LENGTH} characters.`,
     );
+    refs.shareName?.focus();
+    return;
+  }
+
+  const name = normalizeShareName(trimmed);
+  const key = currentResultKey();
+  if (!key) {
+    setShareStatus("The results link could not be created.", "error");
+    return;
+  }
+
+  const url = appendShareName(
+    buildShareUrl(canonicalResultsUrl(), key),
+    name,
+  );
+  state.shareName = name;
+  globalThis.history?.replaceState?.(null, "", url.toString());
+  updateSharedNameMeta();
+
+  const copied = await copyText(url.toString());
+  setShareStatus(
+    copied
+      ? name
+        ? `Results link copied with the name “${name}”.`
+        : "Results link copied."
+      : "Could not copy automatically. Select the URL in the address bar instead.",
+    copied ? "success" : "error",
+  );
+  refs.shareDialog?.close();
+  setShareNameError("");
+}
+
+function updateSharedNameMeta() {
+  if (!refs.meta) return;
+  refs.meta.querySelector("[data-share-name]")?.remove();
+  if (state.shareName) {
+    refs.meta.append(
+      el("span", {
+        attrs: { "data-share-name": "" },
+        text: `Shared as ${state.shareName}`,
+      }),
+    );
+  }
+}
+
+function bindActions() {
+  refs.share?.addEventListener("click", openShareDialog);
+  refs.shareForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await shareWithName(refs.shareName?.value ?? "");
+  });
+  refs.cancelShare?.addEventListener("click", () => {
+    refs.shareDialog?.close();
   });
 
   refs.json?.addEventListener("click", () => {
@@ -587,6 +700,19 @@ function bindActions() {
   refs.print?.addEventListener("click", () => {
     if (!state.viewModel) return;
     globalThis.print();
+  });
+
+  refs.compare?.addEventListener("click", () => {
+    if (!state.survey || !state.answers) return;
+    const key = currentResultKey();
+    if (!key) return;
+    const url = buildCompareUrl(
+      new URL("../compare/", canonicalResultsUrl()),
+      key,
+      "",
+      { a: state.shareName },
+    );
+    globalThis.location.href = url.toString();
   });
 
   refs.aiPromptButton?.addEventListener("click", openAiPromptDialog);
@@ -643,9 +769,11 @@ function bindActions() {
       return;
     }
 
-    globalThis.location.assign(
+    const namedUrl = appendShareName(
       buildShareUrl(canonicalResultsUrl(), key),
+      extractShareName(refs.importInput?.value ?? ""),
     );
+    globalThis.location.assign(namedUrl);
   });
 
   refs.importInput?.addEventListener("input", clearImportError);
@@ -656,6 +784,9 @@ async function main() {
   initClearDataButtons();
   initMobileMenu();
   collectRefs();
+  state.shareName = decodeShareName(
+    new URLSearchParams(globalThis.location.search).get("name"),
+  );
   bindActions();
 
   try {

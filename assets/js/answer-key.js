@@ -18,6 +18,7 @@ import {
   LEGACY_ANSWER_KEY_VERSION,
   SCALE,
 } from "./config.js";
+import { encodeShareName } from "./share-name.js";
 
 export class AnswerKeyError extends Error {
   constructor(message, code = "invalid") {
@@ -415,6 +416,31 @@ export function decodeAnswerKey(key, survey) {
     "The result link does not contain a valid answer payload.",
     "invalid",
   );
+}
+
+/**
+ * Build a comparison URL. The keys and optional names travel in the hash so
+ * they are not sent to the server.
+ *
+ * @param {string|URL} baseUrl
+ * @param {string} keyA
+ * @param {string} [keyB]
+ * @param {{a?: string, b?: string}} [names]
+ * @returns {string}
+ */
+export function buildCompareUrl(baseUrl, keyA, keyB = "", names = {}) {
+  const url = new URL(baseUrl);
+  url.search = "";
+  url.hash = "";
+  const params = new URLSearchParams();
+  params.set("a", keyA);
+  if (keyB) params.set("b", keyB);
+  const nameA = encodeShareName(names.a);
+  const nameB = encodeShareName(names.b);
+  if (nameA) params.set("an", nameA);
+  if (nameB) params.set("bn", nameB);
+  url.hash = params.toString();
+  return url.toString();
 }
 
 /**
