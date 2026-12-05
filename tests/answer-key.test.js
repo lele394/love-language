@@ -6,7 +6,7 @@ import {
   decodeAnswerKey,
   encodeAnswerKey,
 } from "../assets/js/answer-key.js";
-import { answersAllCorrected, realSurvey } from "./helpers.js";
+import { answersAllCorrected, deepSurvey, realSurvey } from "./helpers.js";
 
 function encodePayload(payload) {
   return Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
@@ -24,6 +24,103 @@ test("answer keys round-trip and use only the Base64URL alphabet", () => {
 
   const decoded = decodeAnswerKey(key, survey);
   assert.equal(decoded.surveyId, survey.id);
+  assert.deepEqual(decoded.answers, answers);
+});
+
+test("compact keys start with version 2 and carry the survey fingerprint", () => {
+  for (const survey of [realSurvey(), deepSurvey()]) {
+    const answers = answersAllCorrected(survey, 4);
+    const key = encodeAnswerKey(survey, answers);
+    const bytes = Buffer.from(key, "base64url");
+
+    assert.equal(bytes[0], 2, "first byte is the compact schema version");
+    assert.equal(
+      bytes.subarray(1, 9).toString("hex"),
+      survey.id.slice("dual-".length),
+      "bytes 1–8 are the survey fingerprint",
+    );
+    assert.ok(key.length < 80, "compact keys stay short");
+    assert.ok(!key.includes("="));
+  }
+});
+
+test("compact keys round-trip every response value on both shipped forms", () => {
+  for (const survey of [realSurvey(), deepSurvey()]) {
+    const answers = {};
+    survey.items.forEach((item, index) => {
+      answers[item.id] = (index % 6) + 1;
+    });
+
+    const key = encodeAnswerKey(survey, answers);
+    const decoded = decodeAnswerKey(key, survey);
+    assert.deepEqual(decoded.answers, answers);
+
+    const legacy = encodePayload({ v: 1, s: survey.id, a: answers });
+    assert.ok(
+      key.length < legacy.length / 5,
+      "compact encoding is substantially shorter than legacy JSON",
+    );
+  }
+});
+
+test("compact keys reject a different survey, truncation, and trailing bytes", () => {
+  const deep = deepSurvey();
+  const fast = realSurvey();
+  const answers = answersAllCorrected(deep, 4);
+  const key = encodeAnswerKey(deep, answers);
+  const bytes = Buffer.from(key, "base64url");
+
+  assert.throws(
+    () => decodeAnswerKey(key, fast),
+    (error) =>
+      error instanceof AnswerKeyError && error.code === "survey-mismatch",
+  );
+
+  const truncated = Buffer.from(bytes.subarray(0, bytes.length - 1));
+  assert.throws(
+    () => decodeAnswerKey(truncated.toString("base64url"), deep),
+    (error) => error instanceof AnswerKeyError && error.code === "incomplete",
+  );
+
+  const trailing = Buffer.concat([bytes, Buffer.from([0])]);
+  assert.throws(
+    () => decodeAnswerKey(trailing.toString("base64url"), deep),
+    (error) => error instanceof AnswerKeyError && error.code === "invalid",
+  );
+});
+
+test("compact keys reject an unknown binary version", () => {
+  const survey = realSurvey();
+  const answers = answersAllCorrected(survey, 4);
+  const bytes = Buffer.from(encodeAnswerKey(survey, answers), "base64url");
+  bytes[0] = 3;
+
+  assert.throws(
+    () => decodeAnswerKey(bytes.toString("base64url"), survey),
+    (error) =>
+      error instanceof AnswerKeyError && error.code === "unsupported-version",
+  );
+});
+
+test("compact keys reject an out-of-range packed response", () => {
+  const survey = realSurvey();
+  const answers = {};
+  for (const item of survey.items) answers[item.id] = 1;
+  const bytes = Buffer.from(encodeAnswerKey(survey, answers), "base64url");
+  bytes[9] = 0xe0; // first 3-bit slot becomes 7, which maps beyond 6.
+
+  assert.throws(
+    () => decodeAnswerKey(bytes.toString("base64url"), survey),
+    (error) =>
+      error instanceof AnswerKeyError && error.code === "invalid-answers",
+  );
+});
+
+test("legacy version 1 JSON keys still decode", () => {
+  const survey = realSurvey();
+  const answers = answersAllCorrected(survey, 4);
+  const key = encodePayload({ v: 1, s: survey.id, a: answers });
+  const decoded = decodeAnswerKey(key, survey);
   assert.deepEqual(decoded.answers, answers);
 });
 

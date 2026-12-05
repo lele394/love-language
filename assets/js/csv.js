@@ -405,7 +405,6 @@ export function parseQuestionsCsv(text) {
   }
 
   const scoredItems = items.filter((item) => item.type !== "attention");
-  const attentionItems = items.filter((item) => item.type === "attention");
 
   const counts = new Map();
   for (const channel of CHANNEL_KEYS) {
@@ -460,18 +459,6 @@ export function parseQuestionsCsv(text) {
       });
     }
 
-    if (scoredItems.length > 50 && attentionItems.length === 0) {
-      warnings.push({
-        message:
-          "This item bank exceeds 50 scored items. The method recommends adding 1–2 explicit attention checks.",
-      });
-    }
-
-    if (attentionItems.length > 2) {
-      warnings.push({
-        message: `This item bank has ${attentionItems.length} attention checks. The method recommends 1–2.`,
-      });
-    }
   }
 
   if (issues.length > 0) {

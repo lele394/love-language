@@ -136,16 +136,6 @@ export function buildSurveyFromItems(
   }
 
   const allWarnings = [...warnings];
-  if (
-    scoredItems.length > 50 &&
-    attentionItems.length === 0 &&
-    !allWarnings.some((warning) => /attention checks/i.test(warning.message))
-  ) {
-    allWarnings.push({
-      message:
-        "This item bank exceeds 50 scored items. The method recommends adding 1–2 explicit attention checks.",
-    });
-  }
 
   return {
     id: computeSurveyId(items),

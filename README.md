@@ -10,7 +10,7 @@ The questionnaire, scoring, results page, sharing, and exports run entirely in t
 Two forms share one item bank:
 
 - **Fast** — 50 scored items (5 per subscale), 10 reverse-keyed (20%), about 10 minutes.
-- **Deep** — 100 scored items (10 per subscale), 20 reverse-keyed (20%), plus 2 unscored attention checks, about 20 minutes.
+- **Deep** — 100 scored items (10 per subscale), 20 reverse-keyed (20%), about 20 minutes.
 
 Both use a 6-point response scale with no neutral midpoint and interleaved presentation.
 
@@ -129,7 +129,6 @@ These bands live in `assets/js/config.js` and are not part of any score. They ca
 
 - **Fast form:** 5 languages × 2 channels × 5 items = 50 scored items, with 10 reverse-keyed items (20%) and exactly one reverse item per subscale.
 - **Deep form:** the same five facets measured twice, giving 5 languages × 2 channels × 10 items = 100 scored items, with 20 reverse-keyed items (20%) and exactly two reverse items per subscale.
-- **Attention checks:** the deep form adds 2 unscored instruction checks because it exceeds the method's 50-item threshold. They are excluded from every category mean and reported separately as a quality flag.
 - Items are interleaved across languages. Each five-item “round” contains one item from each language, and the seed prevents adjacent same-language items and long straightlining runs.
 - Reverse-keyed items are assigned to different rounds, so they do not cluster at the end. Both forms keep one reverse item per five scored items.
 - Input and Output are separate sections so the response frame stays clear.
@@ -146,13 +145,13 @@ The bank is written to be as clean as a short self-report inventory can be:
 - **No idioms or task-specific proxies.** Items target underlying constructs such as initiative, reliability, presence, or remembrance, not “make coffee” or “buy flowers.”
 - **Readable and single-barreled.** Items are short statements, use a consistent first-person frame, and avoid “and/or” bundles.
 
-`tests/item-bank.test.js` enforces the fast-form structure, and `tests/deep-form.test.js` enforces the deep-form structure (counts, facets, facet-set reuse, reverse distribution, attention checks, duplicate content, length, punctuation, and scoring). Semantic wording still deserves human review whenever the CSVs change.
+`tests/item-bank.test.js` enforces the fast-form structure, and `tests/deep-form.test.js` enforces the deep-form structure (counts, facets, facet-set reuse, reverse distribution, duplicate content, length, punctuation, and scoring). Semantic wording still deserves human review whenever the CSVs change.
 
 ---
 
 ## Questionnaire data (`data/questions.csv` + `data/questions-deep.csv`)
 
-The fast form is `data/questions.csv`. The deep form is the fast file **plus** `data/questions-deep.csv`: the supplement adds one item for every fast-form facet (50 scored items) and two attention checks. This keeps shared questions in one place instead of duplicating the fast bank.
+The fast form is `data/questions.csv`. The deep form is the fast file **plus** `data/questions-deep.csv`: the supplement adds one item for every fast-form facet (50 scored items). This keeps shared questions in one place instead of duplicating the fast bank.
 
 Both CSVs are UTF-8 and follow RFC 4180 quoting: wrap fields containing commas, quotation marks, or line breaks in double quotes, and escape a literal quote by doubling it.
 
@@ -161,13 +160,13 @@ Both CSVs are UTF-8 and follow RFC 4180 quoting: wrap fields containing commas, 
 | Column | Required | Meaning |
 | --- | --- | --- |
 | `id` | yes | Stable, unique question ID. Starts with a letter, then letters/numbers/`-`/`_`; 2–32 characters. Keep this stable once results have been shared. |
-| `channel` | yes | `input` (Receptive) or `output` (Expressive). Attention rows use `attention`. |
-| `language` | yes | Exactly one of: `Words of Affirmation`, `Quality Time`, `Physical Touch`, `Acts of Service`, `Receiving Gifts`. Attention rows use `Attention`. |
+| `channel` | yes | `input` (Receptive) or `output` (Expressive). Attention rows, if used, use `attention`. |
+| `language` | yes | Exactly one of: `Words of Affirmation`, `Quality Time`, `Physical Touch`, `Acts of Service`, `Receiving Gifts`. Attention rows, if used, use `Attention`. |
 | `facet` | yes | Sub-facet label used for content planning and exports (for example `presence`, `reliability`, `memory`). |
-| `reverse` | yes | `true`/`false` or `1`/`0`. `true` means reverse-keyed. Attention checks must be `false`. |
+| `reverse` | yes | `true`/`false` or `1`/`0`. `true` means reverse-keyed. Attention checks, if used, must be `false`. |
 | `text` | yes | The statement shown to the respondent. |
-| `type` | no | `scored` (default) or `attention`. |
-| `expected` | no | Required for attention checks: the 1–6 value the respondent is instructed to select. |
+| `type` | no | `scored` (default) or optional `attention`. The shipped bank does not use attention rows. |
+| `expected` | no | Required for optional attention rows: the 1–6 value the respondent is instructed to select. |
 
 Example scored row:
 
@@ -175,7 +174,7 @@ Example scored row:
 in01,input,Words of Affirmation,reassurance,false,"I feel cared for when someone tells me plainly what I mean to them.",scored,
 ```
 
-Example attention row:
+Optional attention row (not used by the shipped bank):
 
 ```csv
 att01,attention,Attention,attention,false,"Attention check: please select ""Slightly Untrue of Me"" (3).",attention,3
@@ -202,17 +201,15 @@ It warns (without blocking) about:
 - fewer than 2 items in a subscale
 - a reverse-keyed ratio outside 10–20%
 - reverse-keyed items distributed unevenly across subscales
-- more than 50 scored items without attention checks
-- more than 2 attention checks
 
 ### Editing questions
 
 - Add, remove, or reorder rows as needed.
 - Keep IDs unique and stable.
 - Every one of the ten channel-language combinations must retain at least one item.
-- The fast and deep forms have separate content hashes (`surveyId`). The fast hash is unchanged by adding the deep supplement; the deep hash includes the supplement and attention checks.
+- The fast and deep forms have separate content hashes (`surveyId`). The fast hash is unchanged by adding the deep supplement; the deep hash includes the supplement.
 - Changing either bank changes the relevant identity. Old shared links and saved progress are then rejected with an explicit message rather than silently scored against different content. This is deliberate.
-- Presentation order is generated at runtime from the CSVs, not hardcoded in JavaScript. Attention checks are inserted between scored questions.
+- Presentation order is generated at runtime from the CSVs, not hardcoded in JavaScript.
 
 ---
 
@@ -220,24 +217,33 @@ It warns (without blocking) about:
 
 ### Answer key format
 
-The results URL contains a Base64URL-encoded JSON payload:
+New keys use a Base64URL-encoded compact binary payload:
+
+```text
+byte 0        schema version (2)
+bytes 1–8     survey fingerprint: the 16 hex characters of `survey.id`
+bytes 9..     one 3-bit response per item, in sorted item-ID order
+              (values 1–6 are stored as 0–5)
+```
+
+Unused low bits in the final byte are zero. The item count comes from the loaded survey, so the payload stores no IDs, item text, or names.
+
+The result is about **38 URL characters for the fast form** and **63 for the deep form**, compared with roughly 700 and 1,400 for the legacy JSON format.
+
+Legacy version 1 JSON keys are still decoded:
 
 ```json
 {
   "v": 1,
   "s": "dual-28fae3e551712067",
-  "a": {
-    "in01": 4,
-    "in02": 5
-  }
+  "a": { "in01": 4, "in02": 5 }
 }
 ```
 
-- `v` — answer-key format version.
-- `s` — content-derived survey identity. The ID identifies the form; there is no separate form field.
-- `a` — responses keyed by stable question ID. Deep keys include the two attention responses.
-- The payload is compact: about 700 URL characters for the fast form and about 1,400 for the deep form.
-- The results page tries both the fast and deep surveys, matches the key's `s`, validates version, completeness, IDs, and 1–6 integer ranges, then **recalculates** the scores locally. Any extra supplied “scores” are ignored.
+- byte 0 / `v` — format version (2 for compact binary, 1 for legacy JSON).
+- bytes 1–8 / `s` — survey fingerprint / content-derived survey identity.
+- bytes 9.. / `a` — packed responses in sorted item-ID order.
+- The results page tries both the fast and deep surveys, matches the fingerprint or `s`, validates version, completeness, item set, and 1–6 ranges, then **recalculates** the scores locally. Any extra supplied “scores” are ignored.
 
 The URL format is:
 
@@ -247,8 +253,7 @@ The URL format is:
 
 ### Results page behaviour
 
-- With a valid key: renders both profiles, the matched form label, the scored item count, and any attention-check result.
-- Deep results show `2/2 attention checks` when both checks pass, or a visible reliability warning when one fails.
+- With a valid key: renders both profiles, the matched form label, and the scored item count.
 - With no key: offers a “View my results” action for the most recent completed assessment saved on this device, plus a form to paste another results link or answer key.
 - With an invalid, incomplete, or unsupported key: shows a readable error and keeps the recovery actions available.
 - **Generate AI explanation prompt** opens a consent dialog. It warns that the results are personal, recommends a private/incognito window instead of a signed-in AI account, and only reveals the prompt after **I understand**.
@@ -298,12 +303,12 @@ The site sets `referrer` to `no-referrer`, uses no external fonts or scripts, an
 │   │   └── method.css          Method page, scale table, weight cards, item banks
 │   ├── js/
 │   │   ├── config.js           Forms, channels, languages, scale, bands, storage keys
-│   │   ├── csv.js              RFC 4180 parser + schema validation + attention rows
+│   │   ├── csv.js              RFC 4180 parser + schema validation + optional attention rows
 │   │   ├── survey.js           Form loading, content identity, interleaved order, resume helpers
-│   │   ├── scoring.js          Pure scoring engine (means, A_L, R_L, ranks, attention flags)
+│   │   ├── scoring.js          Pure scoring engine (means, A_L, R_L, ranks)
 │   │   ├── interpretation.js   Presentation-only band and formatting helpers
 │   │   ├── ai-prompt.js        Local, non-diagnostic AI explanation prompt builder
-│   │   ├── answer-key.js       Base64URL encode/decode + strict validation
+│   │   ├── answer-key.js       Compact binary answer keys + legacy JSON + strict validation
 │   │   ├── storage.js          Versioned localStorage progress
 │   │   ├── presentation.js     Score → display view model
 │   │   ├── report.js           JSON export and human-readable text report
@@ -317,7 +322,7 @@ The site sets `referrer` to `no-referrer`, uses no external fonts or scripts, an
 │   │   └── app.js              Questionnaire bootstrap
 │   └── favicon.svg
 ├── data/questions.csv          Fast-form item bank (50 scored)
-├── data/questions-deep.csv      Deep supplement (50 scored + 2 attention checks)
+├── data/questions-deep.csv      Deep supplement (50 scored items)
 ├── tests/                      Node built-in test suite
 ├── method.md                   Authoritative methodology
 ├── package.json                Test script, no runtime dependencies
@@ -345,11 +350,11 @@ npm test
 The suite uses Node's built-in test runner and has no dependencies. It covers:
 
 - RFC 4180 CSV parsing: quoting, commas, escaped quotes, multiline fields, CRLF, BOM, malformed quoting
-- CSV schema and validation failures, duplicate IDs, missing combinations, warnings, attention rows
-- Fast/deep bank structure, 100 scored items, 20 reverse keys, two attention checks
-- Reverse correction, scale endpoints, the method's formula examples, unequal item counts, ties, incomplete/invalid answer rejection, attention scoring
-- Answer-key round trips, Base64URL alphabet, malformed/unsupported keys, survey mismatch, incomplete keys, extra keys, invalid ranges, fast/deep separation
-- Survey identity determinism, interleaving, attention insertion, order validation, resume logic
+- CSV schema and validation failures, duplicate IDs, missing combinations, optional attention rows, warnings
+- Fast/deep bank structure, 100 scored items, 20 reverse keys
+- Reverse correction, scale endpoints, the method's formula examples, unequal item counts, ties, incomplete/invalid answer rejection
+- Answer-key round trips, compact binary layout, legacy JSON keys, Base64URL alphabet, malformed/unsupported keys, survey mismatch, incomplete keys, extra keys, invalid ranges, fast/deep separation
+- Survey identity determinism, interleaving, order validation, resume logic
 - Progress persistence, corruption handling, storage unavailability, form-specific keys, clearing
 - Interpretation band boundaries and report/export construction
 - AI prompt construction, privacy exclusions, metric explanations, and tie handling
@@ -363,7 +368,7 @@ Manual/browser checks performed during development:
 - completion state and generation of a shareable results key
 - shared key opens directly and survives reload
 - fast/deep selector changes item count, time estimate, progress total, and saved progress
-- deep form presents 100 scored questions plus 2 attention checks and flags a failed check on results
+- deep form presents 100 scored questions
 - method page switches between fast and deep, computes each subscale’s item weight, and lists both banks
 - mobile burger menu contains navigation, theme, GitHub, and erase-data actions; closes on link, Escape, and outside click
 - GitHub icon and external link in the header
@@ -401,7 +406,7 @@ The interface is vanilla HTML/CSS/ES modules. No framework, bundler, external fo
 - Receptive Physical Touch includes physical proximity as well as tactile contact; expressive Physical Touch is tactile. Cross-channel Touch contrasts are not strictly equivalent.
 - The deep form measures the same five facets twice rather than adding new facets. This adds precision, not breadth, and local item dependence can inflate reliability estimates. A CFA should allow paired residuals or use a testlet/bifactor model.
 - Automated tests enforce structure, exact-text uniqueness, and facet-set reuse; they do not detect semantic paraphrase or positive/negative mirror wording. That still needs human review.
-- The three deep-only ceiling items (`in21b`, `out09b`, `out18b`) were revised in the current bank. The deep survey hash changes, so existing deep links and saved deep progress are intentionally invalidated; the fast form's content and hash are unchanged.
+- The three deep-only ceiling items (`in21b`, `out09b`, `out18b`) were revised and the two attention checks were removed. The deep bank is now 100 scored items; its survey hash changes, so existing deep links and saved deep progress are intentionally invalidated. The fast form's content and hash are unchanged.
 - The method's descriptive bands are a presentation convention (see above); the arithmetic is implemented exactly.
 - The answer-key survey hash intentionally invalidates old links and saved progress when the relevant item bank changes. This protects against silently reinterpreting old responses.
 - Base64URL answer keys are not encrypted. Do not put names, emails, or other identifying information in a results link; the app never collects them.

@@ -20,15 +20,14 @@ import {
   realSurvey,
 } from "./helpers.js";
 
-test("the deep supplement is a balanced 50-item bank plus two attention checks", () => {
+test("the deep supplement is a balanced 50-item bank", () => {
   const { items, warnings } = parseQuestionsCsv(readDeepCsv());
-  assert.equal(items.length, 52);
+  assert.equal(items.length, 50);
   assert.equal(warnings.length, 0);
+  assert.ok(items.every((item) => item.type !== "attention"));
 
   const scored = items.filter((item) => item.type !== "attention");
-  const attention = items.filter((item) => item.type === "attention");
   assert.equal(scored.length, 50);
-  assert.equal(attention.length, 2);
   assert.equal(scored.filter((item) => item.reverse).length, 10);
 
   for (const channel of ["input", "output"]) {
@@ -41,14 +40,6 @@ test("the deep supplement is a balanced 50-item bank plus two attention checks",
       assert.equal(new Set(group.map((item) => item.facet)).size, 5);
     }
   }
-
-  assert.deepEqual(
-    attention.map((item) => [item.id, item.expected]),
-    [
-      ["att01", 3],
-      ["att02", 5],
-    ],
-  );
 });
 
 test("the deep supplement reuses exactly the fast-form facet set", () => {
@@ -80,17 +71,18 @@ test("the deep supplement reuses exactly the fast-form facet set", () => {
 
 test("the deep form has 10 items and 2 reverse keys per subscale", () => {
   const survey = deepSurvey();
-  assert.equal(survey.itemCount, 102);
+  assert.equal(survey.itemCount, 100);
   assert.equal(survey.scoredItemCount, 100);
-  assert.equal(survey.attentionCount, 2);
+  assert.equal(survey.attentionCount, 0);
   assert.equal(survey.form, "deep");
   assert.equal(survey.warnings.length, 0);
   assert.notEqual(survey.id, realSurvey().id);
+  assert.ok(survey.items.every((item) => item.type !== "attention"));
 
-  const scored = survey.items.filter((item) => item.type !== "attention");
+  const scored = survey.items;
   assert.equal(scored.filter((item) => item.reverse).length, 20);
   assert.ok(Math.abs(20 / 100 - 0.2) < 1e-12);
-  assert.equal(new Set(survey.items.map((item) => item.text)).size, 102);
+  assert.equal(new Set(survey.items.map((item) => item.text)).size, 100);
 
   for (const item of survey.items) {
     assert.equal(item.text, item.text.trim());
@@ -128,14 +120,7 @@ test("deep presentation includes every item and keeps scored rounds balanced", (
     assert.equal(new Set(order.map((item) => item.id)).size, survey.items.length);
     assert.ok(isOrderValid(order.map((item) => item.id), survey));
 
-    const attentionPositions = order
-      .map((item, index) => (item.type === "attention" ? index : null))
-      .filter((index) => index !== null);
-    assert.equal(attentionPositions.length, 2);
-    assert.ok(attentionPositions[0] > 0);
-    assert.ok(attentionPositions[1] < order.length - 1);
-
-    const scored = order.filter((item) => item.type !== "attention");
+    const scored = order;
     for (let start = 0; start < scored.length; start += 5) {
       const block = scored.slice(start, start + 5);
       assert.equal(new Set(block.map((item) => item.language)).size, 5);
@@ -147,19 +132,16 @@ test("deep presentation includes every item and keeps scored rounds balanced", (
   }
 });
 
-test("deep scoring ignores attention checks in the means but reports them", () => {
+test("deep scoring uses all 100 scored items and reports no attention checks", () => {
   const survey = deepSurvey();
   const answers = answersAllCorrected(survey, 4);
-  for (const item of survey.items.filter((entry) => entry.type === "attention")) {
-    answers[item.id] = item.expected;
-  }
 
   assert.equal(isComplete(survey, answers), true);
   const score = scoreSurvey(survey, answers);
   assert.equal(score.scoredItemCount, 100);
-  assert.equal(score.itemCount, 102);
-  assert.equal(score.attention.total, 2);
-  assert.equal(score.attention.passed, 2);
+  assert.equal(score.itemCount, 100);
+  assert.equal(score.attention.total, 0);
+  assert.equal(score.attention.passed, 0);
   assert.deepEqual(score.attention.failed, []);
 
   for (const key of ["input", "output"]) {
@@ -175,16 +157,17 @@ test("deep scoring ignores attention checks in the means but reports them", () =
   const viewModel = buildViewModel(score);
   assert.equal(viewModel.form, "deep");
   assert.equal(viewModel.scoredItemCount, 100);
-  assert.equal(viewModel.attention.passed, 2);
+  assert.equal(viewModel.attention.total, 0);
 
   const prompt = buildAiPrompt(viewModel);
-  assert.match(prompt, /deep form: 100 scored items plus 2 attention checks/);
-  assert.match(prompt, /Attention checks passed: 2 of 2/);
+  assert.match(prompt, /deep form: 100 scored items/);
+  assert.ok(!/plus 2 attention checks/.test(prompt));
+  assert.ok(!/Attention checks passed/.test(prompt));
 
   const report = buildReportText({ viewModel });
   assert.match(report, /Form: Deep/);
   assert.match(report, /Scored items: 100/);
-  assert.match(report, /Attention checks: 2 of 2 passed/);
+  assert.ok(!/Attention checks:/.test(report));
 
   const exported = buildExportData({
     survey,
@@ -195,38 +178,17 @@ test("deep scoring ignores attention checks in the means but reports them", () =
   });
   assert.equal(exported.survey.form, "deep");
   assert.equal(exported.survey.scoredItems, 100);
-  assert.equal(exported.survey.attentionChecks, 2);
+  assert.equal(exported.survey.attentionChecks, 0);
   assert.ok(
     exported.limitations.some((line) => /same five facets twice/.test(line)),
   );
-  assert.equal(exported.answers.length, 102);
-  const attentionAnswers = exported.answers.filter(
-    (item) => item.type === "attention",
-  );
-  assert.equal(attentionAnswers.length, 2);
-  assert.ok(attentionAnswers.every((item) => item.attentionPassed));
-});
-
-test("failed attention checks are reported but do not change scored means", () => {
-  const survey = deepSurvey();
-  const answers = answersAllCorrected(survey, 4);
-  const attention = survey.items.filter((item) => item.type === "attention");
-  answers[attention[0].id] = attention[0].expected === 3 ? 5 : 3;
-  answers[attention[1].id] = attention[1].expected;
-
-  const score = scoreSurvey(survey, answers);
-  assert.equal(score.attention.passed, 1);
-  assert.deepEqual(score.attention.failed, [attention[0].id]);
-  assert.equal(score.profiles.input.overallAbsolute, 60);
+  assert.equal(exported.answers.length, 100);
 });
 
 test("deep answer keys round-trip and do not decode against the fast form", () => {
   const deep = deepSurvey();
   const fast = realSurvey();
   const answers = answersAllCorrected(deep, 4);
-  for (const item of deep.items.filter((entry) => entry.type === "attention")) {
-    answers[item.id] = item.expected;
-  }
 
   const key = encodeAnswerKey(deep, answers);
   assert.match(key, /^[A-Za-z0-9_-]+$/);

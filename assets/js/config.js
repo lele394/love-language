@@ -132,7 +132,8 @@ export const STORAGE_KEYS = {
 };
 
 export const PROGRESS_VERSION = 2;
-export const ANSWER_KEY_VERSION = 1;
+export const ANSWER_KEY_VERSION = 2;
+export const LEGACY_ANSWER_KEY_VERSION = 1;
 
 export const CSV_SCHEMA = {
   requiredHeaders: ["id", "channel", "language", "facet", "reverse", "text"],
@@ -167,10 +168,10 @@ export const FORMS = {
     key: "deep",
     label: "Deep",
     name: "Deep form",
-    description: "100 items + 2 attention checks · about 20 minutes",
-    detail: "Ten items per subscale, with two attention checks.",
+    description: "100 items · about 20 minutes",
+    detail: "Ten items per subscale.",
     scoredItems: 100,
-    attentionChecks: 2,
+    attentionChecks: 0,
     sources: [FAST_CSV_URL, DEEP_SUPPLEMENT_URL],
   },
 };

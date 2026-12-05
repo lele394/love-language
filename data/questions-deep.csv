@@ -49,5 +49,3 @@ out22b,output,Receiving Gifts,remembrance,false,"I bring back small gifts when I
 out23b,output,Receiving Gifts,attention to detail,true,"I rarely pay attention to small details when choosing a gift.",scored,
 out24b,output,Receiving Gifts,symbolism,false,"I choose gifts that tell a story about us.",scored,
 out25b,output,Receiving Gifts,gift giving,false,"I give gifts to make the people I love feel remembered.",scored,
-att01,attention,Attention,attention,false,"Attention check: please select ""Slightly Untrue of Me"" (3).",attention,3
-att02,attention,Attention,attention,false,"Attention check: please select ""Mostly True of Me"" (5).",attention,5

@@ -538,7 +538,14 @@ function clearImportError() {
 function bindActions() {
   refs.copy?.addEventListener("click", async () => {
     if (!state.key) return;
-    const url = buildShareUrl(canonicalResultsUrl(), state.key);
+    let key = state.key;
+    try {
+      key = encodeAnswerKey(state.survey, state.answers);
+      state.key = key;
+    } catch {
+      // Fall back to the key that was loaded.
+    }
+    const url = buildShareUrl(canonicalResultsUrl(), key);
     const copied = await copyText(url);
     setActionStatus(
       copied

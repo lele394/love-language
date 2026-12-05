@@ -33,7 +33,7 @@ The scale deliberately omits a neutral midpoint (3 or 4 on a 5/7-point scale) to
 2. **Reverse Scoring:** Approximately 10–20% of items are negatively keyed. Invert their raw score before processing:
    $$x_{\text{corrected}} = 7 - x_{\text{raw}}$$
 3. **Sub-faceting:** Larger item banks break each love language into distinct facets (e.g., for *Physical Touch*: public affection, comfort/de-escalation, proximity, and intimacy) to prevent repetitive phrasing.
-4. **Attention Checks:** For inventories exceeding 50 items, include 1–2 explicit instruction checks (e.g., *"Select 'Slightly Untrue' for this item"*).
+
 
 ---
 
