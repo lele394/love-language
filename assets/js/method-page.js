@@ -11,6 +11,8 @@ import {
   LANGUAGES,
 } from "./config.js";
 import { loadForms } from "./survey.js";
+import { initClearDataButtons } from "./local-data.js";
+import { initMobileMenu } from "./nav.js";
 import { initTheme } from "./theme.js";
 import {
   clear,
@@ -192,6 +194,8 @@ function renderBank(survey) {
 
 async function main() {
   initTheme();
+  initClearDataButtons();
+  initMobileMenu();
 
   const status = byId("method-status");
   const errorContainer = byId("method-error");

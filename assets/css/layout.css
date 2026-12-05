@@ -90,6 +90,54 @@
   color: var(--accent);
 }
 
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+}
+
+.menu-toggle:hover {
+  border-color: var(--ink);
+}
+
+.menu-toggle-icon {
+  display: grid;
+  gap: 4px;
+  width: 18px;
+}
+
+.menu-toggle-icon span {
+  display: block;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform 140ms ease,
+    opacity 140ms ease;
+}
+
+.menu-toggle[aria-expanded="true"] .menu-toggle-icon span:nth-child(1) {
+  transform: translateY(5.5px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] .menu-toggle-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] .menu-toggle-icon span:nth-child(3) {
+  transform: translateY(-5.5px) rotate(-45deg);
+}
+
+.mobile-menu {
+  display: none;
+}
+
 /* Intro */
 
 .intro {
@@ -832,6 +880,72 @@
 
   .nav-link--secondary {
     display: none;
+  }
+
+  .header-right > .site-nav,
+  .header-right > .theme-toggle,
+  .header-right > .github-link {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  body.menu-open {
+    overflow: hidden;
+  }
+
+  .mobile-menu {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 19;
+    max-height: calc(100vh - 4.5rem);
+    overflow-y: auto;
+    border-top: var(--hairline) solid var(--rule);
+    border-bottom: 2px solid var(--ink);
+    background: var(--bg);
+  }
+
+  .mobile-menu-inner {
+    padding-block: 0.25rem 1rem;
+  }
+
+  .mobile-nav {
+    display: grid;
+  }
+
+  .mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    border-bottom: var(--hairline) solid var(--rule);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .mobile-nav a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .mobile-menu-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .mobile-menu-actions .theme-toggle {
+    justify-content: center;
+  }
+
+  .mobile-menu-actions .button {
+    grid-column: 1 / -1;
   }
 
   .hero-grid,

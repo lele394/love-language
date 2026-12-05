@@ -7,10 +7,12 @@ import { loadForms } from "./survey.js";
 import { initTheme } from "./theme.js";
 import { initQuestionnaire } from "./questionnaire.js";
 import { initClearDataButtons } from "./local-data.js";
+import { initMobileMenu } from "./nav.js";
 import { showErrorPanel } from "./ui.js";
 
 initTheme();
 initClearDataButtons();
+initMobileMenu();
 
 function formatIssue(issue) {
   const where = issue.line ? `Line ${issue.line}` : "Dataset";

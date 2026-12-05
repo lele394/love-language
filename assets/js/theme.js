@@ -27,17 +27,17 @@ export function effectiveTheme() {
   return mediaQuery()?.matches ? "dark" : "light";
 }
 
-function updateToggle() {
-  const button = document.getElementById("theme-toggle");
-  const label = document.getElementById("theme-toggle-label");
-  if (!button) return;
-
+function updateToggles() {
   const current = effectiveTheme();
   const next = current === "dark" ? "light" : "dark";
-  if (label) label.textContent = next === "dark" ? "Dark" : "Light";
-  button.setAttribute("aria-label", `Switch to ${next} theme`);
-  button.setAttribute("title", `Switch to ${next} theme`);
-  button.dataset.currentTheme = current;
+
+  for (const button of document.querySelectorAll("[data-theme-toggle]")) {
+    const label = button.querySelector("[data-theme-label]");
+    if (label) label.textContent = next === "dark" ? "Dark" : "Light";
+    button.setAttribute("aria-label", `Switch to ${next} theme`);
+    button.setAttribute("title", `Switch to ${next} theme`);
+    button.dataset.currentTheme = current;
+  }
 }
 
 function applyTheme(theme) {
@@ -47,7 +47,7 @@ function applyTheme(theme) {
   } catch {
     // The theme still applies for this page view.
   }
-  updateToggle();
+  updateToggles();
 }
 
 export function initTheme() {
@@ -58,16 +58,18 @@ export function initTheme() {
   if (stored) {
     document.documentElement.setAttribute("data-theme", stored);
   }
-  updateToggle();
+  updateToggles();
 
-  document.getElementById("theme-toggle")?.addEventListener("click", () => {
-    applyTheme(effectiveTheme() === "dark" ? "light" : "dark");
-  });
+  for (const button of document.querySelectorAll("[data-theme-toggle]")) {
+    button.addEventListener("click", () => {
+      applyTheme(effectiveTheme() === "dark" ? "light" : "dark");
+    });
+  }
 
   const query = mediaQuery();
   if (query) {
     const onChange = () => {
-      if (!readStoredTheme()) updateToggle();
+      if (!readStoredTheme()) updateToggles();
     };
     if (typeof query.addEventListener === "function") {
       query.addEventListener("change", onChange);
@@ -85,5 +87,5 @@ export function resetTheme() {
   } catch {
     // Ignore storage failures.
   }
-  updateToggle();
+  updateToggles();
 }

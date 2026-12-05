@@ -146,7 +146,7 @@ The bank is written to be as clean as a short self-report inventory can be:
 - **No idioms or task-specific proxies.** Items target underlying constructs such as initiative, reliability, presence, or remembrance, not “make coffee” or “buy flowers.”
 - **Readable and single-barreled.** Items are short statements, use a consistent first-person frame, and avoid “and/or” bundles.
 
-`tests/item-bank.test.js` enforces the fast-form structure, and `tests/deep-form.test.js` enforces the deep-form structure (counts, facets, reverse distribution, attention checks, duplicate content, length, punctuation, and scoring). Semantic wording still deserves human review whenever the CSVs change.
+`tests/item-bank.test.js` enforces the fast-form structure, and `tests/deep-form.test.js` enforces the deep-form structure (counts, facets, facet-set reuse, reverse distribution, attention checks, duplicate content, length, punctuation, and scoring). Semantic wording still deserves human review whenever the CSVs change.
 
 ---
 
@@ -310,6 +310,7 @@ The site sets `referrer` to `no-referrer`, uses no external fonts or scripts, an
 │   │   ├── questionnaire.js    One-question-at-a-time UI controller
 │   │   ├── results.js          Results page controller
 │   │   ├── method-page.js      Live fast/deep item banks, subscale counts, derived weights
+│   │   ├── nav.js              Mobile burger menu disclosure and focus/close behaviour
 │   │   ├── theme.js            System default, manual override, persistence
 │   │   ├── ui.js               Safe DOM helpers, clipboard, downloads, status panels
 │   │   ├── local-data.js       Shared “erase local data” action
@@ -364,6 +365,7 @@ Manual/browser checks performed during development:
 - fast/deep selector changes item count, time estimate, progress total, and saved progress
 - deep form presents 100 scored questions plus 2 attention checks and flags a failed check on results
 - method page switches between fast and deep, computes each subscale’s item weight, and lists both banks
+- mobile burger menu contains navigation, theme, GitHub, and erase-data actions; closes on link, Escape, and outside click
 - GitHub icon and external link in the header
 - invalid keys show a safe error state
 - no-key results page offers local completed results and import
@@ -395,6 +397,11 @@ The interface is vanilla HTML/CSS/ES modules. No framework, bundler, external fo
 - This is a structured self-reflection tool, not a diagnosis and not a substitute for professional relationship counselling.
 - Love languages are treated as a communication heuristic, not a comprehensive theory of relationships.
 - Scores are self-report and can change with context and time.
+- Receptive items ask how care is experienced; expressive items ask what the respondent reports doing. Absolute input–output comparisons are approximate and can be affected by self-presentation.
+- Receptive Physical Touch includes physical proximity as well as tactile contact; expressive Physical Touch is tactile. Cross-channel Touch contrasts are not strictly equivalent.
+- The deep form measures the same five facets twice rather than adding new facets. This adds precision, not breadth, and local item dependence can inflate reliability estimates. A CFA should allow paired residuals or use a testlet/bifactor model.
+- Automated tests enforce structure, exact-text uniqueness, and facet-set reuse; they do not detect semantic paraphrase or positive/negative mirror wording. That still needs human review.
+- The three deep-only ceiling items (`in21b`, `out09b`, `out18b`) were revised in the current bank. The deep survey hash changes, so existing deep links and saved deep progress are intentionally invalidated; the fast form's content and hash are unchanged.
 - The method's descriptive bands are a presentation convention (see above); the arithmetic is implemented exactly.
 - The answer-key survey hash intentionally invalidates old links and saved progress when the relevant item bank changes. This protects against silently reinterpreting old responses.
 - Base64URL answer keys are not encrypted. Do not put names, emails, or other identifying information in a results link; the app never collects them.

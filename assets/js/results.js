@@ -24,6 +24,7 @@ import {
 } from "./report.js";
 import { loadProgress } from "./storage.js";
 import { initClearDataButtons } from "./local-data.js";
+import { initMobileMenu } from "./nav.js";
 import {
   clear,
   copyText,
@@ -56,6 +57,7 @@ function collectRefs() {
   refs.empty = document.getElementById("results-empty");
   refs.body = document.getElementById("results-body");
   refs.profiles = document.getElementById("results-profiles");
+  refs.limitsDeep = document.getElementById("results-limits-deep");
   refs.meta = document.getElementById("results-meta");
   refs.quality = document.getElementById("results-quality");
   refs.lede = document.getElementById("results-lede");
@@ -378,6 +380,10 @@ function renderResults() {
         : "";
   }
 
+  if (refs.limitsDeep) {
+    refs.limitsDeep.hidden = state.formKey !== "deep";
+  }
+
   if (refs.lede) {
     refs.lede.textContent =
       "Your answers were decoded and scored in this browser. The two profiles below are independent: one describes how you receive care, the other how you express it.";
@@ -641,6 +647,7 @@ function bindActions() {
 async function main() {
   initTheme();
   initClearDataButtons();
+  initMobileMenu();
   collectRefs();
   bindActions();
 

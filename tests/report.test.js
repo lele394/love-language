@@ -61,6 +61,12 @@ test("JSON export includes raw answers, corrected answers, and recalculated resu
     reverse.response === 1 ? 6 : 7 - reverse.response,
   );
 
+  assert.ok(Array.isArray(data.limitations));
+  assert.ok(data.limitations.length >= 3);
+  assert.ok(
+    data.limitations.some((line) => /Receptive Physical Touch/.test(line)),
+  );
+
   const json = JSON.stringify(data);
   assert.ok(!json.includes("undefined"));
   assert.match(json, /"disclaimer"/);
@@ -81,6 +87,8 @@ test("text report is human-readable and contains both profiles", () => {
   assert.match(text, /Relative share/);
   assert.match(text, /Absolute intensity/);
   assert.match(text, /not a diagnosis/);
+  assert.match(text, /LIMITS/);
+  assert.match(text, /population percentile/);
   assert.match(text, new RegExp(survey.id));
   assert.ok(!text.includes("undefined"));
 });

@@ -54,10 +54,11 @@
             class="theme-toggle"
             id="theme-toggle"
             type="button"
+            data-theme-toggle
             aria-label="Switch to dark theme"
           >
             <span class="theme-toggle-mark" aria-hidden="true"></span>
-            <span id="theme-toggle-label">Dark</span>
+            <span id="theme-toggle-label" data-theme-label>Dark</span>
           </button>
           <a
             class="github-link"
@@ -73,6 +74,52 @@
               />
             </svg>
           </a>
+          <button
+            class="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span class="menu-toggle-icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu" hidden>
+        <div class="shell mobile-menu-inner">
+          <nav class="mobile-nav" aria-label="Mobile navigation">
+            <a href="./">Assessment</a>
+            <a href="./method/">Method</a>
+            <a href="./results/">Results</a>
+            <a href="#privacy">Privacy</a>
+            <a
+              href="https://github.com/lele394/love-language"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub repository ↗</a
+            >
+          </nav>
+          <div class="mobile-menu-actions">
+            <button
+              class="theme-toggle"
+              type="button"
+              data-theme-toggle
+              aria-label="Switch to dark theme"
+            >
+              <span class="theme-toggle-mark" aria-hidden="true"></span>
+              <span data-theme-label>Dark</span>
+            </button>
+            <button
+              class="button button--ghost"
+              type="button"
+              data-action="clear-data"
+            >
+              Erase local data
+            </button>
+          </div>
         </div>
       </div>
     </header>

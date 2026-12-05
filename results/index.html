@@ -55,10 +55,11 @@
             class="theme-toggle"
             id="theme-toggle"
             type="button"
+            data-theme-toggle
             aria-label="Switch to dark theme"
           >
             <span class="theme-toggle-mark" aria-hidden="true"></span>
-            <span id="theme-toggle-label">Dark</span>
+            <span id="theme-toggle-label" data-theme-label>Dark</span>
           </button>
           <a
             class="github-link"
@@ -74,6 +75,52 @@
               />
             </svg>
           </a>
+          <button
+            class="menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span class="menu-toggle-icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu" hidden>
+        <div class="shell mobile-menu-inner">
+          <nav class="mobile-nav" aria-label="Mobile navigation">
+            <a href="../">Assessment</a>
+            <a href="../method/">Method</a>
+            <a href="../results/">Results</a>
+            <a href="#privacy">Privacy</a>
+            <a
+              href="https://github.com/lele394/love-language"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub repository ↗</a
+            >
+          </nav>
+          <div class="mobile-menu-actions">
+            <button
+              class="theme-toggle"
+              type="button"
+              data-theme-toggle
+              aria-label="Switch to dark theme"
+            >
+              <span class="theme-toggle-mark" aria-hidden="true"></span>
+              <span data-theme-label>Dark</span>
+            </button>
+            <button
+              class="button button--ghost"
+              type="button"
+              data-action="clear-data"
+            >
+              Erase local data
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -205,6 +252,39 @@
                   as “Moderate” and “Essential” are a presentation convention;
                   the arithmetic is defined by the assessment method.
                 </p>
+              </div>
+            </div>
+
+            <div class="results-note" id="results-limits">
+              <p class="eyebrow">Limits</p>
+              <div>
+                <p>
+                  These scores are a structured self-reflection aid, not a
+                  diagnosis or a clinical assessment. Keep these limits in
+                  mind when reading them:
+                </p>
+                <ul class="plain-list">
+                  <li>
+                    Receptive items ask what you feel; expressive items ask what
+                    you report doing. Absolute input–output comparisons are
+                    approximate and can be affected by self-presentation.
+                  </li>
+                  <li>
+                    Receptive Physical Touch includes physical proximity as well
+                    as tactile contact; expressive Physical Touch is tactile.
+                    Read cross-channel Touch contrasts cautiously.
+                  </li>
+                  <li id="results-limits-deep" hidden>
+                    The deep form measures the same five facets twice. That adds
+                    precision, not breadth, and can inflate reliability
+                    estimates through local dependence.
+                  </li>
+                  <li>
+                    Relative share is within-profile only. It is not a
+                    population percentile, and it does not compare you with
+                    anyone else.
+                  </li>
+                </ul>
               </div>
             </div>
 

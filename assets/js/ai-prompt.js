@@ -90,6 +90,17 @@ export function buildAiPrompt(viewModel) {
     "- Input and Output are independent. I may want to receive a language more strongly than I naturally give it, or give a language more than I seek it.",
   );
   lines.push(
+    "- Receptive items ask how I experience care; expressive items ask what I report doing. Absolute differences between the two channels are approximate and can be affected by self-presentation.",
+  );
+  lines.push(
+    "- Receptive Physical Touch includes physical proximity as well as tactile contact; expressive Physical Touch is tactile. Do not over-interpret a Touch difference between the two channels.",
+  );
+  if (formLabel === "deep") {
+    lines.push(
+      "- The deep form measures the same five facets twice rather than adding new facets. Treat that as added precision, not broader coverage, and do not describe it as ten independent facets per language.",
+    );
+  }
+  lines.push(
     "- Ranks can tie. Treat close or tied values as practically similar; do not invent a sharp hierarchy from a small difference.",
   );
   lines.push(
@@ -120,7 +131,7 @@ export function buildAiPrompt(viewModel) {
     "6. Three questions I could sit with for self-reflection.",
   );
   lines.push(
-    "7. A short, honest limitations note about what this profile cannot tell you.",
+    "7. A short, honest limitations note about what this profile cannot tell you, including the limits of comparing input and output absolute scores and of a self-report format.",
   );
   lines.push("");
   lines.push("Please also:");

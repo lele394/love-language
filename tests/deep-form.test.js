@@ -16,6 +16,7 @@ import {
   answersAllCorrected,
   deepSurvey,
   readDeepCsv,
+  readQuestionsCsv,
   realSurvey,
 } from "./helpers.js";
 
@@ -48,6 +49,33 @@ test("the deep supplement is a balanced 50-item bank plus two attention checks",
       ["att02", 5],
     ],
   );
+});
+
+test("the deep supplement reuses exactly the fast-form facet set", () => {
+  const facetKey = (item) =>
+    `${item.channel}::${item.language}::${item.facet}`;
+  const fastFacets = new Set(
+    parseQuestionsCsv(readQuestionsCsv())
+      .items.filter((item) => item.type !== "attention")
+      .map(facetKey),
+  );
+  const supplementFacets = new Set(
+    parseQuestionsCsv(readDeepCsv())
+      .items.filter((item) => item.type !== "attention")
+      .map(facetKey),
+  );
+
+  assert.equal(
+    supplementFacets.size,
+    fastFacets.size,
+    "the supplement should not add or drop facets",
+  );
+  for (const facet of fastFacets) {
+    assert.ok(
+      supplementFacets.has(facet),
+      `supplement is missing the fast-form facet ${facet}`,
+    );
+  }
 });
 
 test("the deep form has 10 items and 2 reverse keys per subscale", () => {
@@ -168,6 +196,9 @@ test("deep scoring ignores attention checks in the means but reports them", () =
   assert.equal(exported.survey.form, "deep");
   assert.equal(exported.survey.scoredItems, 100);
   assert.equal(exported.survey.attentionChecks, 2);
+  assert.ok(
+    exported.limitations.some((line) => /same five facets twice/.test(line)),
+  );
   assert.equal(exported.answers.length, 102);
   const attentionAnswers = exported.answers.filter(
     (item) => item.type === "attention",

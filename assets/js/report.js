@@ -71,6 +71,16 @@ export function buildExportData({
       reverseScoring: "corrected = 7 - raw",
       overall: "Arithmetic mean of the five absolute intensity values.",
     },
+    limitations: [
+      "Receptive items ask how care is experienced; expressive items ask what the respondent reports doing. Absolute input–output comparisons are approximate and can be affected by self-presentation.",
+      "Receptive Physical Touch includes physical proximity as well as tactile contact; expressive Physical Touch is tactile.",
+      "Relative share is ipsative within each profile, not a population percentile.",
+      ...(survey.form === "deep"
+        ? [
+            "The deep form measures the same five facets twice. This adds precision, not breadth, and local dependence can inflate reliability estimates.",
+          ]
+        : []),
+    ],
     disclaimer:
       "This is a self-report reflection tool, not a clinical diagnosis or a substitute for professional relationship counselling.",
   };
@@ -159,6 +169,24 @@ export function buildReportText({ viewModel, generatedAt = new Date().toISOStrin
     "substitute for professional relationship counselling. Answers are self-report",
   );
   lines.push("and can change with context and time.");
+  lines.push("");
+  lines.push("LIMITS");
+  lines.push(
+    "Receptive items ask what you feel; expressive items ask what you report doing,",
+  );
+  lines.push(
+    "so absolute input–output comparisons are approximate. Receptive Physical Touch",
+  );
+  lines.push(
+    "includes proximity; expressive Physical Touch is tactile. Relative share is",
+  );
+  lines.push("within-profile, not a population percentile.");
+  if (viewModel.form === "deep") {
+    lines.push(
+      "The deep form measures the same five facets twice: added precision, not",
+    );
+    lines.push("broader coverage. Local dependence can inflate reliability estimates.");
+  }
   lines.push("");
   lines.push("Privacy: this report was generated entirely in the browser. No answers");
   lines.push("were transmitted to a server.");
