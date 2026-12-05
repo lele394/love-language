@@ -16,6 +16,7 @@ import { decodeShareName } from "./share-name.js";
 import { scoreSurvey } from "./scoring.js";
 import { buildViewModel } from "./presentation.js";
 import { buildComparison, buildHighlights } from "./compare-model.js";
+import { buildComparisonAiPrompt } from "./comparison-ai-prompt.js";
 import {
   clear,
   copyText,
@@ -52,6 +53,17 @@ function collectRefs() {
   refs.print = document.getElementById("print-compare");
   refs.clearResults = document.getElementById("clear-results");
   refs.actionStatus = document.getElementById("compare-action-status");
+  refs.aiExplainer = document.getElementById("compare-ai");
+  refs.aiStart = document.getElementById("compare-ai-start");
+  refs.aiButton = document.getElementById("generate-compare-ai");
+  refs.aiDialog = document.getElementById("compare-ai-dialog");
+  refs.aiSection = document.getElementById("compare-ai-section");
+  refs.aiTitle = document.getElementById("compare-ai-title");
+  refs.aiText = document.getElementById("compare-ai-text");
+  refs.aiStatus = document.getElementById("compare-ai-status");
+  refs.aiCopy = document.getElementById("copy-compare-ai");
+  refs.aiCancel = document.getElementById("cancel-compare-ai");
+  refs.aiConfirm = document.getElementById("confirm-compare-ai");
 }
 
 function setStatus(message, tone = "") {
@@ -66,6 +78,64 @@ function setActionStatus(message, tone = "") {
   refs.actionStatus.textContent = message;
   refs.actionStatus.classList.toggle("is-error", tone === "error");
   refs.actionStatus.classList.toggle("is-success", tone === "success");
+}
+
+function setAiStatus(message, tone = "") {
+  if (!refs.aiStatus) return;
+  refs.aiStatus.textContent = message;
+  refs.aiStatus.classList.toggle("is-error", tone === "error");
+  refs.aiStatus.classList.toggle("is-success", tone === "success");
+}
+
+function resetAiPrompt() {
+  if (refs.aiSection) refs.aiSection.hidden = true;
+  if (refs.aiStart) refs.aiStart.hidden = false;
+  if (refs.aiText) refs.aiText.textContent = "";
+  setAiStatus("");
+}
+
+function showAiPrompt() {
+  if (!state.a || !state.b || !state.comparison) return;
+  if (refs.aiText && !refs.aiText.textContent) {
+    refs.aiText.textContent = buildComparisonAiPrompt({
+      viewA: state.a.viewModel,
+      viewB: state.b.viewModel,
+      comparison: state.comparison,
+      nameA: sideLabel("a"),
+      nameB: sideLabel("b"),
+    });
+  }
+  if (refs.aiSection) refs.aiSection.hidden = false;
+  if (refs.aiStart) refs.aiStart.hidden = true;
+  refs.aiExplainer?.scrollIntoView({ block: "start", behavior: "auto" });
+  refs.aiTitle?.focus({ preventScroll: true });
+}
+
+function openAiDialog() {
+  if (!state.a || !state.b || !state.comparison) return;
+  if (refs.aiSection && !refs.aiSection.hidden) {
+    showAiPrompt();
+    return;
+  }
+  if (typeof refs.aiDialog?.showModal === "function") {
+    if (!refs.aiDialog.open) refs.aiDialog.showModal();
+    return;
+  }
+  const proceed = globalThis.confirm(
+    "This prompt contains both profiles and any optional names. It does not contain answer keys. Continue?",
+  );
+  if (proceed) showAiPrompt();
+}
+
+async function copyAiPrompt() {
+  if (!refs.aiText?.textContent) return;
+  const copied = await copyText(refs.aiText.textContent);
+  setAiStatus(
+    copied
+      ? "Comparison prompt copied."
+      : "Could not copy automatically. Select the prompt text and copy it manually.",
+    copied ? "success" : "error",
+  );
 }
 
 function setBusy(busy) {
@@ -579,6 +649,7 @@ function updateUrl() {
 async function compare() {
   clearError();
   setActionStatus("");
+  resetAiPrompt();
   const entryA = parseInput(refs.keyA?.value ?? "", "a");
   const entryB = parseInput(refs.keyB?.value ?? "", "b");
 
@@ -644,6 +715,7 @@ function clearComparison() {
   clearError();
   setStatus("");
   setActionStatus("");
+  resetAiPrompt();
   globalThis.history?.replaceState?.(null, "", globalThis.location.pathname);
 }
 
@@ -655,6 +727,7 @@ function clearResults() {
   clearError();
   setStatus("");
   setActionStatus("Comparison cleared.");
+  resetAiPrompt();
   globalThis.history?.replaceState?.(null, "", globalThis.location.pathname);
 }
 
@@ -681,6 +754,16 @@ function bindActions() {
   refs.clearResults?.addEventListener("click", clearResults);
   refs.copy?.addEventListener("click", copyComparison);
   refs.print?.addEventListener("click", () => globalThis.print?.());
+  refs.aiButton?.addEventListener("click", openAiDialog);
+  refs.aiCopy?.addEventListener("click", copyAiPrompt);
+  refs.aiCancel?.addEventListener("click", () => refs.aiDialog?.close());
+  refs.aiConfirm?.addEventListener("click", () => {
+    refs.aiDialog?.close();
+    showAiPrompt();
+  });
+  refs.aiDialog?.addEventListener("click", (event) => {
+    if (event.target === refs.aiDialog) refs.aiDialog.close();
+  });
 
   for (const button of refs.metricButtons) {
     button.addEventListener("click", () => {

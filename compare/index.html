@@ -298,6 +298,80 @@
               </div>
             </div>
 
+            <section
+              class="ai-explainer"
+              id="compare-ai"
+              aria-labelledby="compare-ai-heading"
+            >
+              <div class="ai-explainer-head">
+                <p class="eyebrow">AI comparison</p>
+                <h2 class="ai-explainer-title" id="compare-ai-heading">
+                  Want a guided comparison?
+                </h2>
+                <p class="ai-explainer-lede">
+                  Generate a copyable prompt containing both profiles, the
+                  receptive and expressive deltas, and the
+                  expression↔reception match. Take it to your own AI assistant
+                  when you are ready.
+                </p>
+                <div class="ai-explainer-actions" id="compare-ai-start">
+                  <button
+                    class="button button--accent"
+                    id="generate-compare-ai"
+                    type="button"
+                  >
+                    Generate AI comparison prompt
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="ai-prompt-section"
+                id="compare-ai-section"
+                aria-labelledby="compare-ai-title"
+                hidden
+              >
+                <div class="ai-prompt-head">
+                  <p class="eyebrow">Ready to copy</p>
+                  <h3
+                    class="ai-prompt-title"
+                    id="compare-ai-title"
+                    tabindex="-1"
+                  >
+                    Your AI comparison prompt
+                  </h3>
+                  <p class="ai-prompt-lede">
+                    Review it below, then copy it into your AI assistant.
+                  </p>
+                  <div class="ai-prompt-actions">
+                    <button
+                      class="button button--accent"
+                      id="copy-compare-ai"
+                      type="button"
+                    >
+                      Copy prompt
+                    </button>
+                    <p
+                      class="action-status"
+                      id="compare-ai-status"
+                      role="status"
+                    ></p>
+                  </div>
+                </div>
+                <pre
+                  class="ai-prompt-text"
+                  id="compare-ai-text"
+                  tabindex="0"
+                  aria-label="Generated AI comparison prompt"
+                ></pre>
+                <p class="ai-prompt-note">
+                  This prompt contains both aggregated profiles and any optional
+                  names, not answer keys or item-level answers. AI services have
+                  their own privacy and retention policies.
+                </p>
+              </div>
+            </section>
+
             <div class="compare-actions compare-actions--footer">
               <button
                 class="button button--accent"
@@ -366,5 +440,43 @@
         <p>Receptive / Expressive</p>
       </div>
     </footer>
+
+    <dialog
+      id="compare-ai-dialog"
+      aria-labelledby="compare-ai-dialog-title"
+      aria-describedby="compare-ai-dialog-copy"
+    >
+      <div class="dialog-inner">
+        <p class="eyebrow">Before you copy</p>
+        <h2 class="dialog-title" id="compare-ai-dialog-title">
+          This prompt contains both profiles.
+        </h2>
+        <p class="dialog-copy" id="compare-ai-dialog-copy">
+          It contains both people's aggregated scores and any optional names,
+          not answer keys or item-level responses. Review it before sharing.
+        </p>
+        <p class="dialog-copy">
+          We do not recommend pasting this prompt into an AI service while you
+          are signed in to an account. Use a private or incognito window if you
+          want to keep the session separate.
+        </p>
+        <div class="dialog-actions">
+          <button
+            class="button button--ghost"
+            id="cancel-compare-ai"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button
+            class="button button--accent"
+            id="confirm-compare-ai"
+            type="button"
+          >
+            I understand
+          </button>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

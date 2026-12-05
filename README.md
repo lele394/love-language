@@ -295,6 +295,16 @@ Left means the receiver needs more than the giver expresses; right means the giv
 
 The page does not compute a compatibility score. It reports descriptive differences, largest gaps, and the usual self-report/mixed-form limits. Fast and deep forms can be compared, with a note that the deep form has different precision. Comparison links contain both answer keys and any names; they are not encrypted.
 
+The comparison page also has a **Generate AI comparison prompt** action. After a consent dialog, it builds a copyable prompt containing:
+
+- both aggregated profiles, including relative shares, absolute intensities, bands, and ranks
+- the receptive and expressive side-by-side deltas
+- both expression↔reception match charts
+- names when present, with A/B fallback
+- instructions for a warm, non-diagnostic comparison, including ties, limitations, and conversation prompts
+
+The prompt contains aggregated scores and optional names only — no answer keys or item-level responses.
+
 The landing page has a **Compare two results** button. The primary navigation is the same on every page — Assessment, Method, Compare, Results, Privacy — with the current page marked and Privacy linking to that page’s privacy/limits section.
 
 ---
@@ -344,6 +354,7 @@ The site sets `referrer` to `no-referrer`, uses no external fonts or scripts, an
 │   │   ├── presentation.js     Score → display view model
 │   │   ├── report.js           JSON export and human-readable text report
 │   │   ├── compare-model.js    Pure per-language comparison deltas and highlights
+│   │   ├── comparison-ai-prompt.js  Comparison prompt builder
 │   │   ├── compare.js          Comparison page controller
 │   │   ├── questionnaire.js    One-question-at-a-time UI controller
 │   │   ├── results.js          Results page controller
@@ -393,6 +404,7 @@ The suite uses Node's built-in test runner and has no dependencies. It covers:
 - Interpretation band boundaries and report/export construction
 - AI prompt construction, privacy exclusions, metric explanations, and tie handling
 - Comparison deltas, leaders, summary top languages, highlights, ties, safe scale maxima, and expression↔reception match rows
+- Comparison AI prompt construction: both profiles, deltas, match charts, names/fallback, exclusions, and non-diagnostic instructions
 
 Manual/browser checks performed during development:
 
@@ -404,6 +416,7 @@ Manual/browser checks performed during development:
 - shared key opens directly and survives reload
 - two-link comparison renders both channels, switches metrics, copies the hash link, and rejects invalid keys
 - expression↔reception match charts render for both people and follow the relative/absolute toggle
+- comparison AI prompt opens the consent dialog, includes both profiles and deltas, copies, and resets after a new comparison
 - share-results sits below both profile cards, asks for an optional name, appends it to the link, preserves it through the compare button, and falls back to A/B when absent
 - primary navigation is identical on landing, method, results, and compare pages; the current page is marked and Privacy points to the local limits section
 - fast/deep selector changes item count, time estimate, progress total, and saved progress
