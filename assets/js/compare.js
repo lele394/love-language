@@ -189,9 +189,9 @@ function renderSummary() {
       ]),
       el("dl", { className: "compare-card-list" }, [
         row("Top need", topText(summary.inputTop)),
-        row("Need level", summary.inputOverall),
+        row("Overall need", summary.inputOverall),
         row("Top expression", topText(summary.outputTop)),
-        row("Expression level", summary.outputOverall),
+        row("Overall expression", summary.outputOverall),
       ]),
     ]);
     refs.summary.append(card);
@@ -512,7 +512,7 @@ function renderHighlights() {
   } else {
     content.append(
       el("p", {
-        text: "The largest differences, in descending order:",
+        text: "Largest receptive and expressive differences. The match charts above have their own closest-match and biggest-gap notes.",
       }),
     );
     const list = el("ul", { className: "plain-list" });
@@ -690,9 +690,8 @@ function bindActions() {
 }
 
 async function initFromUrl() {
-  const hash = new URLSearchParams(
-    globalThis.location.hash.replace(/^#/, ""),
-  );
+  const rawHash = globalThis.location.hash.replace(/^#/, "");
+  const hash = new URLSearchParams(rawHash);
   const query = new URLSearchParams(globalThis.location.search);
   const a = hash.get("a") || query.get("a");
   const b = hash.get("b") || query.get("b");
@@ -704,9 +703,23 @@ async function initFromUrl() {
 
   if (a && b) {
     await compare();
-  } else if (a || b) {
-    setStatus("One profile is loaded. Paste the other result link and compare.");
+    return;
   }
+
+  // A plain in-page anchor (for example #compare-limits) should scroll, not
+  // destroy an existing comparison.
+  if (!a && !b && rawHash) return;
+
+  state.a = null;
+  state.b = null;
+  state.comparison = null;
+  hide(refs.results);
+  clearError();
+  setStatus(
+    a || b
+      ? "One profile is loaded. Paste the other result link and compare."
+      : "",
+  );
 }
 
 async function main() {
