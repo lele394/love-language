@@ -8,6 +8,7 @@ import {
   CHANNEL_KEYS,
   CSV_SCHEMA,
   LANGUAGE_NAMES,
+  SCALE,
 } from "./config.js";
 
 export class CsvParseError extends Error {
@@ -163,6 +164,8 @@ export function parseCsv(input) {
 }
 
 const REQUIRED_HEADERS = CSV_SCHEMA.requiredHeaders;
+const OPTIONAL_HEADERS = CSV_SCHEMA.optionalHeaders ?? [];
+const KNOWN_HEADERS = new Set([...REQUIRED_HEADERS, ...OPTIONAL_HEADERS]);
 
 function parseBoolean(value) {
   const normalized = value.trim().toLowerCase();
@@ -231,7 +234,7 @@ export function parseQuestionsCsv(text) {
   }
 
   for (const header of headers) {
-    if (!REQUIRED_HEADERS.includes(header)) {
+    if (!KNOWN_HEADERS.has(header)) {
       warnings.push({
         message: `Unknown column "${header}" is present but ignored.`,
       });
@@ -255,11 +258,13 @@ export function parseQuestionsCsv(text) {
 
     const get = (header) => row.values[headerIndex.get(header)] ?? "";
     const id = get("id").trim();
+    const type = get("type").trim().toLowerCase() || "scored";
     const channel = get("channel").trim().toLowerCase();
     const language = get("language").trim();
     const facet = get("facet").trim();
     const reverseRaw = get("reverse").trim();
     const textValue = get("text").trim();
+    const expectedRaw = get("expected").trim();
     let rowValid = true;
 
     if (!id) {
@@ -281,6 +286,75 @@ export function parseQuestionsCsv(text) {
         `Duplicate ID "${id}" (first used on line ${seenIds.get(id)}).`,
       );
       rowValid = false;
+    }
+
+    if (type !== "scored" && type !== "attention") {
+      addIssue(
+        issues,
+        row.line,
+        "type",
+        `Type must be "scored" or "attention"; found "${type}".`,
+      );
+      rowValid = false;
+    }
+
+    const reverse = parseBoolean(reverseRaw);
+    if (reverse === null) {
+      addIssue(
+        issues,
+        row.line,
+        "reverse",
+        `Reverse must be true/false or 1/0; found "${reverseRaw}".`,
+      );
+      rowValid = false;
+    }
+
+    if (!textValue) {
+      addIssue(issues, row.line, "text", "Question text is required.");
+      rowValid = false;
+    }
+
+    if (type === "attention") {
+      if (reverse !== false) {
+        addIssue(
+          issues,
+          row.line,
+          "reverse",
+          "Attention checks cannot be reverse-keyed.",
+        );
+        rowValid = false;
+      }
+      const expected =
+        expectedRaw === "" ? null : Number(expectedRaw);
+      if (
+        !Number.isInteger(expected) ||
+        expected < SCALE.min ||
+        expected > SCALE.max
+      ) {
+        addIssue(
+          issues,
+          row.line,
+          "expected",
+          `Attention checks need an expected integer from ${SCALE.min} to ${SCALE.max}; found "${expectedRaw}".`,
+        );
+        rowValid = false;
+      }
+
+      if (!rowValid) continue;
+
+      seenIds.set(id, row.line);
+      items.push({
+        id,
+        channel: "attention",
+        language: "Attention",
+        facet: facet || "attention",
+        reverse: false,
+        text: textValue,
+        type: "attention",
+        expected,
+        line: row.line,
+      });
+      continue;
     }
 
     if (!CHANNEL_KEYS.includes(channel)) {
@@ -308,22 +382,6 @@ export function parseQuestionsCsv(text) {
       rowValid = false;
     }
 
-    const reverse = parseBoolean(reverseRaw);
-    if (reverse === null) {
-      addIssue(
-        issues,
-        row.line,
-        "reverse",
-        `Reverse must be true/false or 1/0; found "${reverseRaw}".`,
-      );
-      rowValid = false;
-    }
-
-    if (!textValue) {
-      addIssue(issues, row.line, "text", "Question text is required.");
-      rowValid = false;
-    }
-
     if (!rowValid) {
       continue;
     }
@@ -336,6 +394,8 @@ export function parseQuestionsCsv(text) {
       facet,
       reverse,
       text: textValue,
+      type: "scored",
+      expected: null,
       line: row.line,
     });
   }
@@ -344,13 +404,16 @@ export function parseQuestionsCsv(text) {
     addIssue(issues, null, null, "No questions were found.");
   }
 
+  const scoredItems = items.filter((item) => item.type !== "attention");
+  const attentionItems = items.filter((item) => item.type === "attention");
+
   const counts = new Map();
   for (const channel of CHANNEL_KEYS) {
     for (const language of LANGUAGE_NAMES) {
       counts.set(`${channel}::${language}`, 0);
     }
   }
-  for (const item of items) {
+  for (const item of scoredItems) {
     const key = `${item.channel}::${item.language}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
@@ -370,9 +433,9 @@ export function parseQuestionsCsv(text) {
     }
   }
 
-  if (items.length > 0) {
-    const reverseCount = items.filter((item) => item.reverse).length;
-    const ratio = reverseCount / items.length;
+  if (scoredItems.length > 0) {
+    const reverseCount = scoredItems.filter((item) => item.reverse).length;
+    const ratio = reverseCount / scoredItems.length;
     if (ratio < 0.1 || ratio > 0.2) {
       warnings.push({
         message: `Reverse-keyed items make up ${(ratio * 100).toFixed(1)}% of the bank. The method recommends approximately 10–20%.`,
@@ -385,7 +448,7 @@ export function parseQuestionsCsv(text) {
         reverseCounts.set(`${channel}::${language}`, 0);
       }
     }
-    for (const item of items) {
+    for (const item of scoredItems) {
       if (!item.reverse) continue;
       const key = `${item.channel}::${item.language}`;
       reverseCounts.set(key, (reverseCounts.get(key) ?? 0) + 1);
@@ -397,10 +460,16 @@ export function parseQuestionsCsv(text) {
       });
     }
 
-    if (items.length > 50) {
+    if (scoredItems.length > 50 && attentionItems.length === 0) {
       warnings.push({
         message:
-          "This item bank exceeds 50 items. The method recommends adding 1–2 explicit attention checks.",
+          "This item bank exceeds 50 scored items. The method recommends adding 1–2 explicit attention checks.",
+      });
+    }
+
+    if (attentionItems.length > 2) {
+      warnings.push({
+        message: `This item bank has ${attentionItems.length} attention checks. The method recommends 1–2.`,
       });
     }
   }

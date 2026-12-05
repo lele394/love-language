@@ -29,8 +29,10 @@ export function buildAiPrompt(viewModel) {
   lines.push(
     "- Expressive / Output: how I tend to show care to others.",
   );
+  const formLabel = viewModel.form === "deep" ? "deep" : "fast";
+  const attention = viewModel.attention ?? { total: 0, passed: 0 };
   lines.push(
-    `The assessment has ${viewModel.itemCount} items and uses a six-point response scale with no neutral midpoint.`,
+    `This is the ${formLabel} form: ${viewModel.scoredItemCount ?? viewModel.itemCount} scored items${attention.total > 0 ? ` plus ${attention.total} attention checks` : ""}, using a six-point response scale with no neutral midpoint.`,
   );
   lines.push(
     "It measures five languages: Words of Affirmation, Quality Time, Physical Touch, Acts of Service, and Receiving Gifts.",
@@ -40,6 +42,11 @@ export function buildAiPrompt(viewModel) {
   lines.push(
     `Items answered: ${viewModel.answeredCount} of ${viewModel.itemCount}.`,
   );
+  if (attention.total > 0) {
+    lines.push(
+      `Attention checks passed: ${attention.passed} of ${attention.total}.`,
+    );
+  }
   lines.push("");
 
   for (const key of CHANNEL_KEYS) {

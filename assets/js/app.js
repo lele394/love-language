@@ -3,7 +3,7 @@
  * Loads the CSV-driven survey, then hands control to the questionnaire UI.
  */
 
-import { loadSurvey } from "./survey.js";
+import { loadForms } from "./survey.js";
 import { initTheme } from "./theme.js";
 import { initQuestionnaire } from "./questionnaire.js";
 import { initClearDataButtons } from "./local-data.js";
@@ -21,7 +21,8 @@ function formatIssue(issue) {
 
 function renderWarnings(warnings) {
   const container = document.getElementById("survey-warnings");
-  if (!container || warnings.length === 0) return;
+  const unique = [...new Map(warnings.map((warning) => [warning.message, warning])).values()];
+  if (!container || unique.length === 0) return;
 
   container.hidden = false;
   container.textContent = "";
@@ -32,14 +33,14 @@ function renderWarnings(warnings) {
   container.append(title);
 
   const list = document.createElement("ul");
-  for (const warning of warnings) {
+  for (const warning of unique) {
     const item = document.createElement("li");
     item.textContent = warning.message;
     list.append(item);
   }
   container.append(list);
 
-  console.warn("Questionnaire data warnings:", warnings);
+  console.warn("Questionnaire data warnings:", unique);
 }
 
 async function main() {
@@ -48,12 +49,18 @@ async function main() {
   const errorContainer = document.getElementById("app-error");
 
   try {
-    const survey = await loadSurvey();
+    const forms = await loadForms();
     if (status) status.hidden = true;
     if (startButton) startButton.disabled = false;
 
-    renderWarnings(survey.warnings);
-    initQuestionnaire({ survey });
+    renderWarnings([
+      ...forms.fast.warnings,
+      ...(forms.deep?.warnings ?? []),
+      ...(forms.deepError
+        ? [{ message: `Deep form unavailable: ${forms.deepError.message}` }]
+        : []),
+    ]);
+    initQuestionnaire({ forms });
   } catch (error) {
     console.error(error);
     if (status) status.hidden = true;

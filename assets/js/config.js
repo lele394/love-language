@@ -15,6 +15,19 @@ export const APP = {
 
 export const CHANNEL_KEYS = ["input", "output"];
 
+export const ATTENTION_CHANNEL = {
+  key: "attention",
+  label: "Attention check",
+  part: "Quality check",
+  short: "Check",
+  title: "Attention check",
+  caption: "Quality check",
+  instruction: "Select the option named in the statement.",
+  overallLabel: "",
+  profileTitle: "",
+  profileSubtitle: "",
+};
+
 export const CHANNELS = {
   input: {
     key: "input",
@@ -114,6 +127,7 @@ export const INTERPRETATION = {
 
 export const STORAGE_KEYS = {
   progress: "ll.progress.v2",
+  progressDeep: "ll.progress.deep.v2",
   theme: "ll.theme.v1",
 };
 
@@ -122,7 +136,41 @@ export const ANSWER_KEY_VERSION = 1;
 
 export const CSV_SCHEMA = {
   requiredHeaders: ["id", "channel", "language", "facet", "reverse", "text"],
+  optionalHeaders: ["type", "expected"],
   idPattern: /^[a-z][a-z0-9_-]{1,31}$/i,
 };
 
-export const CSV_URL = new URL("../../data/questions.csv", import.meta.url);
+const FAST_CSV_URL = new URL("../../data/questions.csv", import.meta.url);
+const DEEP_SUPPLEMENT_URL = new URL(
+  "../../data/questions-deep.csv",
+  import.meta.url,
+);
+
+export const CSV_URL = FAST_CSV_URL;
+export const DEEP_CSV_URL = DEEP_SUPPLEMENT_URL;
+
+export const FORM_KEYS = ["fast", "deep"];
+export const DEFAULT_FORM = "fast";
+
+export const FORMS = {
+  fast: {
+    key: "fast",
+    label: "Fast",
+    name: "Fast form",
+    description: "50 items · about 10 minutes",
+    detail: "Five items per subscale. The standard form.",
+    scoredItems: 50,
+    attentionChecks: 0,
+    sources: [FAST_CSV_URL],
+  },
+  deep: {
+    key: "deep",
+    label: "Deep",
+    name: "Deep form",
+    description: "100 items + 2 attention checks · about 20 minutes",
+    detail: "Ten items per subscale, with two attention checks.",
+    scoredItems: 100,
+    attentionChecks: 2,
+    sources: [FAST_CSV_URL, DEEP_SUPPLEMENT_URL],
+  },
+};

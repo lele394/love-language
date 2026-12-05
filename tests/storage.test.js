@@ -84,6 +84,34 @@ test("progress can be cleared without affecting the theme", () => {
   assert.equal(storage.getItem(STORAGE_KEYS.theme), "dark");
 });
 
+test("fast and deep progress use separate keys and clear independently", () => {
+  const storage = new FakeStorage();
+  const fast = createProgress({
+    surveyId: "dual-fast",
+    form: "fast",
+    order: ["a"],
+    seed: 1,
+  });
+  const deep = createProgress({
+    surveyId: "dual-deep",
+    form: "deep",
+    order: ["b"],
+    seed: 2,
+  });
+
+  assert.equal(saveProgress(fast, storage).ok, true);
+  assert.equal(saveProgress(deep, storage).ok, true);
+  assert.equal(loadProgress(storage, "fast").progress.surveyId, "dual-fast");
+  assert.equal(loadProgress(storage, "deep").progress.surveyId, "dual-deep");
+
+  clearProgress(storage, "fast");
+  assert.equal(loadProgress(storage, "fast").status, "none");
+  assert.equal(loadProgress(storage, "deep").status, "ok");
+
+  clearLocalData(storage);
+  assert.equal(loadProgress(storage, "deep").status, "none");
+});
+
 test("clearLocalData removes both progress and theme", () => {
   const storage = new FakeStorage({
     [STORAGE_KEYS.progress]: JSON.stringify(makeProgress()),

@@ -4,7 +4,10 @@
  */
 
 import {
+  ATTENTION_CHANNEL,
   CHANNELS,
+  DEFAULT_FORM,
+  FORM_KEYS,
   RESPONSE_SCALE,
 } from "./config.js";
 import {
@@ -42,7 +45,7 @@ function byId(id) {
   return document.getElementById(id);
 }
 
-export function initQuestionnaire({ survey }) {
+export function initQuestionnaire({ forms }) {
   const refs = {
     intro: byId("intro-view"),
     quiz: byId("quiz-view"),
@@ -53,6 +56,7 @@ export function initQuestionnaire({ survey }) {
     resumeNote: byId("resume-note"),
     introCount: byId("intro-count"),
     introDuration: byId("intro-duration"),
+    formInputs: document.querySelectorAll('input[name="assessment-form"]'),
     part: byId("quiz-part"),
     quizTitle: byId("quiz-title"),
     instruction: byId("quiz-instruction"),
@@ -77,27 +81,49 @@ export function initQuestionnaire({ survey }) {
     completeStatus: byId("complete-status"),
     viewResults: byId("view-results-button"),
     review: byId("review-button"),
+    changeForm: byId("change-form-button"),
     restartDialog: byId("restart-dialog"),
     cancelRestart: byId("cancel-restart"),
     confirmRestart: byId("confirm-restart"),
   };
 
   const state = {
-    survey,
+    forms,
+    formKey: DEFAULT_FORM,
+    survey: forms[DEFAULT_FORM],
     progress: null,
     order: [],
     currentIndex: 0,
     storageAvailable: true,
   };
 
-  const total = survey.items.length;
-
-  if (refs.introCount) refs.introCount.textContent = String(total);
-  if (refs.introDuration) {
-    refs.introDuration.textContent = String(Math.max(3, Math.ceil(total * 0.2)));
+  function total() {
+    return state.survey.itemCount;
   }
-  if (refs.progressTotal) refs.progressTotal.textContent = String(total);
-  if (refs.completeCount) refs.completeCount.textContent = String(total);
+
+  function syncFormControls() {
+    for (const input of refs.formInputs) {
+      input.checked = input.value === state.formKey;
+      input.disabled = input.value === "deep" && !state.forms.deep;
+    }
+  }
+
+  function applySurveyMeta() {
+    if (refs.introCount) {
+      refs.introCount.textContent = String(state.survey.scoredItemCount);
+    }
+    if (refs.introDuration) {
+      refs.introDuration.textContent = String(
+        Math.max(3, Math.ceil(state.survey.itemCount * 0.2)),
+      );
+    }
+    if (refs.progressTotal) {
+      refs.progressTotal.textContent = String(state.survey.itemCount);
+    }
+    if (refs.completeCount) {
+      refs.completeCount.textContent = String(state.survey.itemCount);
+    }
+  }
 
   function getAnswers() {
     return state.progress?.answers ?? {};
@@ -132,24 +158,25 @@ export function initQuestionnaire({ survey }) {
 
   function startNewProgress() {
     const seed = createSeed();
-    const order = createPresentationOrder(survey.items, seed).map(
+    const order = createPresentationOrder(state.survey.items, seed).map(
       (item) => item.id,
     );
     state.progress = createProgress({
-      surveyId: survey.id,
+      surveyId: state.survey.id,
+      form: state.formKey,
       order,
       seed,
     });
-    state.order = order.map((id) => survey.byId.get(id));
+    state.order = order.map((id) => state.survey.byId.get(id));
     state.currentIndex = 0;
     persist();
   }
 
   function adoptProgress(progress) {
     state.progress = progress;
-    state.order = progress.order.map((id) => survey.byId.get(id));
+    state.order = progress.order.map((id) => state.survey.byId.get(id));
     state.currentIndex = resumeIndex(
-      survey,
+      state.survey,
       state.order,
       progress.answers,
       progress.currentIndex,
@@ -179,7 +206,7 @@ export function initQuestionnaire({ survey }) {
         refs.resumeNote.hidden = false;
         refs.resumeNote.textContent = `Saved progress · Question ${
           state.currentIndex + 1
-        } of ${total} · last saved ${formatDateTime(
+        } of ${total()} · last saved ${formatDateTime(
           state.progress.updatedAt,
         )}.`;
       } else {
@@ -264,18 +291,19 @@ export function initQuestionnaire({ survey }) {
 
   function updateProgressMeta() {
     const current = state.currentIndex + 1;
-    const percent = total ? Math.round((current / total) * 100) : 0;
-    const answered = countAnswered(survey, getAnswers());
+    const maximum = total();
+    const percent = maximum ? Math.round((current / maximum) * 100) : 0;
+    const answered = countAnswered(state.survey, getAnswers());
 
     if (refs.progressCurrent) refs.progressCurrent.textContent = String(current);
     if (refs.progressPercent) refs.progressPercent.textContent = `${percent}%`;
     if (refs.progressFill) refs.progressFill.style.width = `${percent}%`;
     if (refs.progressBar) {
-      refs.progressBar.setAttribute("aria-valuemax", String(total));
+      refs.progressBar.setAttribute("aria-valuemax", String(maximum));
       refs.progressBar.setAttribute("aria-valuenow", String(current));
       refs.progressBar.setAttribute(
         "aria-valuetext",
-        `Question ${current} of ${total}, ${answered} answered`,
+        `Question ${current} of ${maximum}, ${answered} answered`,
       );
     }
     if (refs.answeredCount) refs.answeredCount.textContent = String(answered);
@@ -285,7 +313,8 @@ export function initQuestionnaire({ survey }) {
     const item = state.order[state.currentIndex];
     if (!item) return;
 
-    const channel = CHANNELS[item.channel];
+    const channel =
+      item.type === "attention" ? ATTENTION_CHANNEL : CHANNELS[item.channel];
     const answers = getAnswers();
     const selected = answers[item.id];
 
@@ -316,7 +345,7 @@ export function initQuestionnaire({ survey }) {
     }
 
     updateProgressMeta();
-    document.title = `Question ${state.currentIndex + 1} of ${total} — Love Language Assessment`;
+    document.title = `Question ${state.currentIndex + 1} of ${total()} — Love Language Assessment`;
 
     if (focus && refs.question) {
       refs.question.focus({ preventScroll: true });
@@ -374,10 +403,10 @@ export function initQuestionnaire({ survey }) {
 
   function goNext() {
     if (state.currentIndex >= state.order.length - 1) {
-      if (isComplete(survey, getAnswers())) {
+      if (isComplete(state.survey, getAnswers())) {
         navigateToResults();
       } else {
-        const gap = firstUnansweredIndex(survey, state.order, getAnswers());
+        const gap = firstUnansweredIndex(state.survey, state.order, getAnswers());
         if (gap >= 0) goTo(gap);
       }
       return;
@@ -389,7 +418,7 @@ export function initQuestionnaire({ survey }) {
 
   function navigateToResults() {
     try {
-      const key = encodeAnswerKey(survey, getAnswers());
+      const key = encodeAnswerKey(state.survey, getAnswers());
       const target = buildShareUrl(
         new URL("results/", document.baseURI),
         key,
@@ -405,7 +434,7 @@ export function initQuestionnaire({ survey }) {
   }
 
   function startOver() {
-    clearProgress();
+    clearProgress(undefined, state.formKey);
     state.progress = null;
     state.order = [];
     state.currentIndex = 0;
@@ -478,50 +507,87 @@ export function initQuestionnaire({ survey }) {
     }
   }
 
-  // Initial state: restore progress or show the intro.
-  const loaded = loadProgress();
+  function activateForm(formKey, { initial = false } = {}) {
+    const survey = state.forms[formKey];
+    if (!survey) return false;
 
-  if (loaded.status === "unavailable") {
-    state.storageAvailable = false;
-    setNotice(refs.restoreNotice, loaded.error, "warning");
-  } else if (loaded.status === "invalid") {
-    clearProgress();
-    setNotice(
-      refs.restoreNotice,
-      `Saved progress could not be restored: ${loaded.error}`,
-      "warning",
-    );
-  } else if (loaded.status === "ok") {
-    if (loaded.progress.surveyId !== survey.id) {
-      clearProgress();
+    state.formKey = formKey;
+    state.survey = survey;
+    state.progress = null;
+    state.order = [];
+    state.currentIndex = 0;
+    state.storageAvailable = true;
+    applySurveyMeta();
+    syncFormControls();
+    if (!initial) setNotice(refs.restoreNotice, "");
+
+    const loaded = loadProgress(undefined, formKey);
+
+    if (loaded.status === "unavailable") {
+      state.storageAvailable = false;
+      setNotice(refs.restoreNotice, loaded.error, "warning");
+    } else if (loaded.status === "invalid") {
+      clearProgress(undefined, formKey);
       setNotice(
         refs.restoreNotice,
-        "Saved progress belongs to a different version of the questionnaire, so it was cleared. Please start again.",
+        `Saved progress could not be restored: ${loaded.error}`,
         "warning",
       );
-    } else if (!isOrderValid(loaded.progress.order, survey)) {
-      clearProgress();
-      setNotice(
-        refs.restoreNotice,
-        "Saved progress was incomplete, so it was cleared. Please start again.",
-        "warning",
-      );
-    } else {
-      adoptProgress(loaded.progress);
-      if (isComplete(survey, getAnswers())) {
-        showComplete();
+    } else if (loaded.status === "ok") {
+      if (
+        loaded.progress.surveyId !== survey.id ||
+        (loaded.progress.form && loaded.progress.form !== formKey)
+      ) {
+        clearProgress(undefined, formKey);
+        setNotice(
+          refs.restoreNotice,
+          "Saved progress belongs to a different version of the questionnaire, so it was cleared. Please start again.",
+          "warning",
+        );
+      } else if (!isOrderValid(loaded.progress.order, survey)) {
+        clearProgress(undefined, formKey);
+        setNotice(
+          refs.restoreNotice,
+          "Saved progress was incomplete, so it was cleared. Please start again.",
+          "warning",
+        );
       } else {
-        // Show the landing page with an explicit Continue action instead of
-        // silently dropping the reader back into the questionnaire.
-        showIntro();
+        adoptProgress(loaded.progress);
       }
     }
-  } else {
-    showIntro();
+
+    updateIntroActions();
+    if (state.progress && isComplete(state.survey, getAnswers())) {
+      showComplete();
+      return true;
+    }
+    return false;
   }
 
-  // If no progress was adopted, make sure the intro is visible.
-  if (!state.progress) showIntro();
+  // Prefer the most recently saved form, then fall back to the fast form.
+  const savedCandidates = FORM_KEYS.filter((key) => state.forms[key])
+    .map((key) => ({ key, loaded: loadProgress(undefined, key) }))
+    .filter(
+      ({ key, loaded }) =>
+        loaded.status === "ok" &&
+        loaded.progress.surveyId === state.forms[key].id &&
+        isOrderValid(loaded.progress.order, state.forms[key]),
+    )
+    .sort(
+      (a, b) =>
+        Date.parse(b.loaded.progress.updatedAt) -
+        Date.parse(a.loaded.progress.updatedAt),
+    );
+
+  const initialForm = savedCandidates[0]?.key ?? DEFAULT_FORM;
+  if (!activateForm(initialForm, { initial: true })) showIntro();
+
+  for (const input of refs.formInputs) {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      if (!activateForm(input.value)) showIntro();
+    });
+  }
 
   refs.start?.addEventListener("click", () => {
     if (!state.progress) startNewProgress();
@@ -536,6 +602,7 @@ export function initQuestionnaire({ survey }) {
     showQuiz({ focus: true, scroll: "quiz" });
   });
   refs.viewResults?.addEventListener("click", navigateToResults);
+  refs.changeForm?.addEventListener("click", showIntro);
   refs.form?.addEventListener("submit", (event) => event.preventDefault());
 
   document

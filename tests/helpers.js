@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { LANGUAGES } from "../assets/js/config.js";
-import { buildSurvey } from "../assets/js/survey.js";
+import { parseQuestionsCsv } from "../assets/js/csv.js";
+import { buildSurvey, buildSurveyFromItems } from "../assets/js/survey.js";
 
 export const LANGUAGE_NAMES = LANGUAGES.map((language) => language.name);
 
@@ -8,8 +9,24 @@ export function readQuestionsCsv() {
   return readFileSync(new URL("../data/questions.csv", import.meta.url), "utf8");
 }
 
+export function readDeepCsv() {
+  return readFileSync(
+    new URL("../data/questions-deep.csv", import.meta.url),
+    "utf8",
+  );
+}
+
 export function realSurvey() {
   return buildSurvey(readQuestionsCsv());
+}
+
+export function deepSurvey() {
+  const fast = parseQuestionsCsv(readQuestionsCsv());
+  const extra = parseQuestionsCsv(readDeepCsv());
+  return buildSurveyFromItems([...fast.items, ...extra.items], {
+    form: "deep",
+    warnings: [...fast.warnings, ...extra.warnings],
+  });
 }
 
 export function csvEscape(value) {

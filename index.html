@@ -10,7 +10,7 @@
     <title>Love Language Assessment — How you give and receive love</title>
     <meta
       name="description"
-      content="A dual-channel love language assessment. Measure how you feel loved and how you express love with absolute intensity and relative share. Private, browser-only, and shareable by link."
+      content="A dual-channel love language assessment with fast and deep forms. Measure how you feel loved and how you express love with absolute intensity and relative share. Private, browser-only, and shareable by link."
     />
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
     <script>
@@ -46,7 +46,7 @@
         </a>
         <div class="header-right">
           <nav class="site-nav" aria-label="Primary">
-            <a class="nav-link nav-link--secondary" href="#method">Method</a>
+            <a class="nav-link nav-link--secondary" href="./method/">Method</a>
             <a class="nav-link nav-link--secondary" href="#privacy">Privacy</a>
             <a class="nav-link" href="./results/">Results</a>
           </nav>
@@ -59,6 +59,20 @@
             <span class="theme-toggle-mark" aria-hidden="true"></span>
             <span id="theme-toggle-label">Dark</span>
           </button>
+          <a
+            class="github-link"
+            href="https://github.com/lele394/love-language"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            title="View source on GitHub"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+          </a>
         </div>
       </div>
     </header>
@@ -96,6 +110,41 @@
                 the strength of each need and how you divide your emotional
                 attention.
               </p>
+              <fieldset class="form-picker" id="form-picker">
+                <legend class="form-picker-legend">Assessment length</legend>
+                <div class="form-picker-options">
+                  <label class="form-choice">
+                    <input
+                      type="radio"
+                      name="assessment-form"
+                      value="fast"
+                      checked
+                    />
+                    <span class="form-choice-body">
+                      <span class="form-choice-head">
+                        <span class="form-choice-title">Fast</span>
+                        <span class="form-choice-time">~10 min</span>
+                      </span>
+                      <span class="form-choice-meta"
+                        >50 items · 5 per subscale</span
+                      >
+                    </span>
+                  </label>
+                  <label class="form-choice">
+                    <input type="radio" name="assessment-form" value="deep" />
+                    <span class="form-choice-body">
+                      <span class="form-choice-head">
+                        <span class="form-choice-title">Deep</span>
+                        <span class="form-choice-time">~20 min</span>
+                      </span>
+                      <span class="form-choice-meta"
+                        >100 items + 2 attention checks · 10 per
+                        subscale</span
+                      >
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
               <div class="hero-actions">
                 <button
                   class="button button--accent"
@@ -270,6 +319,13 @@
               </button>
               <button
                 class="button button--ghost"
+                id="change-form-button"
+                type="button"
+              >
+                Change form
+              </button>
+              <button
+                class="button button--ghost"
                 type="button"
                 data-action="restart"
               >
@@ -293,6 +349,11 @@
                 This assessment separates how you decode affection from how you
                 encode it, then reports both an absolute intensity and a
                 relative share for each language.
+              </p>
+              <p class="section-link">
+                <a href="./method/"
+                  >Read the full method and item banks →</a
+                >
               </p>
             </div>
           </div>
@@ -335,11 +396,11 @@
               </div>
               <p class="formula-note">
                 Each language mean is unit-weighted across its own items, so
-                unequal item counts cannot inflate a category. The 50-item
-                default bank has five items per subscale, one negatively keyed
-                item per subscale (20%), and questions interleaved across
-                languages. Responses use a six-point scale with no neutral
-                midpoint.
+                unequal item counts cannot inflate a category. The fast form has
+                five items per subscale; the deep form has ten, plus two
+                attention checks. Both keep reverse keying at 20% and interleave
+                languages in presentation. Responses use a six-point scale with
+                no neutral midpoint.
               </p>
             </div>
           </div>
@@ -416,7 +477,7 @@
         <div>
           <p class="eyebrow">Navigate</p>
           <div class="footer-links">
-            <a href="#method">Method</a>
+            <a href="./method/">Method</a>
             <a href="#privacy">Privacy</a>
             <a href="./results/">Results</a>
           </div>

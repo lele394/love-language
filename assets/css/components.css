@@ -113,6 +113,28 @@ a.button:hover {
   clip-path: inset(0 50% 0 0);
 }
 
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.github-link:hover {
+  border-color: var(--ink);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.github-link svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
 .kicker {
   display: flex;
   align-items: center;
@@ -667,42 +689,71 @@ a.button:hover {
   color: var(--success);
 }
 
+.ai-explainer {
+  max-width: 58rem;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: var(--hairline) solid var(--rule);
+  background: var(--surface);
+  text-align: center;
+}
+
+.ai-explainer-title {
+  max-width: 28ch;
+  margin: 0.6rem auto 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+}
+
+.ai-explainer-lede {
+  max-width: 54ch;
+  margin: 0.8rem auto 0;
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.ai-explainer-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
 .ai-prompt-section {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+  margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: var(--hairline) solid var(--rule);
+  text-align: center;
 }
 
 .ai-prompt-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: start;
+  max-width: 42rem;
+  margin: 0 auto;
 }
 
 .ai-prompt-title {
-  max-width: 18ch;
-  margin-top: 0.6rem;
-  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  max-width: 22ch;
+  margin: 0.55rem auto 0;
+  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
 }
 
 .ai-prompt-lede {
-  max-width: 58ch;
-  margin-top: 0.8rem;
+  max-width: 48ch;
+  margin: 0.65rem auto 0;
   color: var(--ink-2);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
 .ai-prompt-actions {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 0.4rem;
+  margin-top: 1rem;
 }
 
 .ai-prompt-actions .action-status {
-  text-align: right;
+  text-align: center;
 }
 
 .ai-prompt-text {
@@ -711,7 +762,7 @@ a.button:hover {
   padding: 1rem;
   overflow: auto;
   border: var(--hairline) solid var(--rule);
-  background: var(--surface);
+  background: var(--bg);
   color: var(--ink-2);
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -719,11 +770,12 @@ a.button:hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   tab-size: 2;
+  text-align: left;
 }
 
 .ai-prompt-note {
-  max-width: 76ch;
-  margin-top: 0.8rem;
+  max-width: 70ch;
+  margin: 0.8rem auto 0;
   color: var(--muted);
   font-size: 0.7rem;
   line-height: 1.45;
@@ -853,21 +905,14 @@ dialog::backdrop {
     flex: 1 1 auto;
   }
 
-  .ai-prompt-head {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+  .ai-explainer {
+    padding: 1.25rem;
   }
 
-  .ai-prompt-actions {
-    align-items: stretch;
-  }
-
+  .ai-explainer-actions .button,
   .ai-prompt-actions .button {
     width: 100%;
-  }
-
-  .ai-prompt-actions .action-status {
-    text-align: left;
+    max-width: 22rem;
   }
 
   .dialog-actions {

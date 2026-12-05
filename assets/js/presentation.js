@@ -59,8 +59,11 @@ export function buildViewModel(score) {
 
   return {
     surveyId: score.surveyId,
+    form: score.form,
     itemCount: score.itemCount,
+    scoredItemCount: score.scoredItemCount,
     answeredCount: score.answeredCount,
+    attention: score.attention,
     profiles,
   };
 }

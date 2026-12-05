@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f3f1eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <title>Method &amp; item banks — Love Language Assessment</title>
+    <meta
+      name="description"
+      content="The method, formulas, interpretation bands, and complete fast and deep CSV-driven item banks with per-item unit weights for the dual-channel love language assessment."
+    />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      /* Apply a stored manual theme before first paint. Keep the key in sync with config.js. */
+      (function () {
+        try {
+          var theme = localStorage.getItem("ll.theme.v1");
+          if (theme === "light" || theme === "dark") {
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+        } catch (error) {
+          /* Storage may be unavailable; system preference still applies. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../assets/css/themes.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/method.css" />
+    <script type="module" src="../assets/js/method-page.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-name">Love Language</span>
+            <span class="brand-sub">Dual-channel assessment</span>
+          </span>
+        </a>
+        <div class="header-right">
+          <nav class="site-nav" aria-label="Primary">
+            <a class="nav-link" href="../">Assessment</a>
+            <a
+              class="nav-link nav-link--secondary"
+              href="./"
+              aria-current="page"
+              >Method</a
+            >
+            <a class="nav-link nav-link--secondary" href="#data">Data</a>
+            <a class="nav-link" href="../results/">Results</a>
+          </nav>
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch to dark theme"
+          >
+            <span class="theme-toggle-mark" aria-hidden="true"></span>
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+          <a
+            class="github-link"
+            href="https://github.com/lele394/love-language"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            title="View source on GitHub"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="results-hero" aria-labelledby="method-page-title">
+        <div class="shell">
+          <p class="kicker">
+            <span class="kicker-mark" aria-hidden="true"></span>
+            Method &amp; data
+          </p>
+          <h1 class="results-title" id="method-page-title">
+            How the assessment is built.
+          </h1>
+          <p class="results-lede">
+            Ten subscales, two independent profiles, unit-weighted category
+            means, and balanced item banks loaded directly from CSV. Below is
+            the full method, the scoring arithmetic, and the complete item banks
+            with their derived weights.
+          </p>
+        </div>
+      </section>
+
+      <section class="method-page-section" aria-labelledby="architecture-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">Architecture</p>
+            <div>
+              <h2 id="architecture-title">
+                Five love languages, measured twice.
+              </h2>
+              <p class="section-lead">
+                The assessment separates how a person decodes affection from
+                how they encode it. The two profiles are scored independently,
+                so the same person can have different receptive and expressive
+                priorities.
+              </p>
+            </div>
+          </div>
+
+          <div class="method-grid">
+            <article class="method-item">
+              <p class="eyebrow">01</p>
+              <h3>Receptive / Input</h3>
+              <p>
+                How the person tends to feel loved. Five language means form
+                the Receptive profile.
+              </p>
+            </article>
+            <article class="method-item">
+              <p class="eyebrow">02</p>
+              <h3>Expressive / Output</h3>
+              <p>
+                How the person tends to show care. Five language means form the
+                Expressive profile.
+              </p>
+            </article>
+            <article class="method-item">
+              <p class="eyebrow">03</p>
+              <h3>Ten subscales</h3>
+              <p>
+                Five languages × two channels. Every subscale has a mean, an
+                absolute intensity, a relative share, and a rank.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="method-page-section" aria-labelledby="scale-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">Response scale</p>
+            <div>
+              <h2 id="scale-title">Six points. No neutral midpoint.</h2>
+              <p class="section-lead">
+                The forced-choice scale deliberately removes a midpoint to
+                reduce fence-sitting. Respondents choose how true each statement
+                is of them.
+              </p>
+            </div>
+          </div>
+          <div class="scale-table-wrap">
+            <table class="scale-table">
+              <thead>
+                <tr>
+                  <th scope="col">Value</th>
+                  <th scope="col">Label</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>Completely Untrue of Me</td></tr>
+                <tr><td>2</td><td>Mostly Untrue of Me</td></tr>
+                <tr><td>3</td><td>Slightly Untrue of Me</td></tr>
+                <tr><td>4</td><td>Slightly True of Me</td></tr>
+                <tr><td>5</td><td>Mostly True of Me</td></tr>
+                <tr><td>6</td><td>Completely True of Me</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="method-page-section" aria-labelledby="scoring-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">Scoring</p>
+            <div>
+              <h2 id="scoring-title">Unit-weighted category means.</h2>
+              <p class="section-lead">
+                Each item contributes equally within its channel-language
+                subscale. The engine then reports two metrics: absolute
+                intensity and relative share.
+              </p>
+            </div>
+          </div>
+
+          <div class="formula-block">
+            <p class="eyebrow">Arithmetic</p>
+            <div>
+              <div class="formula-list">
+                <p class="formula">x̄_L = (1 / k_L) × Σ x_L,i</p>
+                <p class="formula">A_L = ((x̄_L − 1) / (6 − 1)) × 100</p>
+                <p class="formula">R_L = (x̄_L / Σ_j x̄_j) × 100</p>
+                <p class="formula">x_corrected = 7 − x_raw</p>
+              </div>
+              <p class="formula-note">
+                Reverse-keyed items are corrected before averaging. Using a
+                mean rather than a sum means unequal item counts cannot inflate
+                a language. Relative shares sum to 100% inside each profile.
+                Overall absolute intensity is the mean of the five absolute
+                intensities.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="method-page-section" aria-labelledby="safeguards-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">Safeguards</p>
+            <div>
+              <h2 id="safeguards-title">Why the item banks are balanced.</h2>
+              <p class="section-lead">
+                A short item bank still needs a defensible structure. The
+                current bank keeps keying balanced across all ten subscales and
+                interleaves languages at presentation time.
+              </p>
+            </div>
+          </div>
+          <ul class="method-notes">
+            <li>
+              <strong>Balanced reverse keying.</strong> The fast form has one
+              reverse-keyed item per subscale (10 of 50, 20%). The deep form has
+              two (20 of 100, 20%). Acquiescence is corrected evenly across
+              languages in both forms.
+            </li>
+            <li>
+              <strong>Distributed reverse items.</strong> Reverse items are
+              assigned to different rounds. In a five-language round, each
+              round receives one reverse item rather than clustering all
+              reverse items at the end.
+            </li>
+            <li>
+              <strong>Interleaving.</strong> Items from different languages are
+              interleaved. The stored seed prevents adjacent same-language
+              items and long straightlining runs.
+            </li>
+            <li>
+              <strong>Five facets per subscale.</strong> Each language is
+              measured through distinct facets such as presence, reliability,
+              comfort, remembrance, or initiative. The fast form measures each
+              facet once; the deep form measures each facet twice.
+            </li>
+            <li>
+              <strong>No forced trade-offs.</strong> The respondent is not asked
+              to choose one language over another. Absolute intensity allows
+              several languages to be strong at once.
+            </li>
+            <li>
+              <strong>Attention-check threshold.</strong> The method recommends
+              attention checks for inventories above 50 scored items. The fast
+              form is exactly 50, so it has none. The deep form has 100 scored
+              items and includes two unscored attention checks.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="method-page-section" aria-labelledby="bands-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">Interpretation</p>
+            <div>
+              <h2 id="bands-title">Reading the bands.</h2>
+              <p class="section-lead">
+                The method defines the arithmetic but only illustrates
+                descriptive words in its example report. The bands below are a
+                presentation convention that reproduces those example readings;
+                they are not part of any score.
+              </p>
+            </div>
+          </div>
+          <div class="band-table-grid">
+            <div>
+              <h3>Absolute intensity</h3>
+              <ul class="band-list">
+                <li><span>0–59</span>Low priority</li>
+                <li><span>60–79</span>Moderate</li>
+                <li><span>80–89</span>Strong</li>
+                <li><span>90–100</span>Essential</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Overall average</h3>
+              <ul class="band-list">
+                <li><span>0–39</span>Low</li>
+                <li><span>40–59</span>Moderate</li>
+                <li><span>60–79</span>Elevated</li>
+                <li><span>80–100</span>High</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="method-page-section method-data-section"
+        id="data"
+        aria-labelledby="data-title"
+      >
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">Data / weights</p>
+            <div>
+              <h2 id="data-title">The item banks, loaded from CSV.</h2>
+              <p class="section-lead">
+                The fast bank is <code>data/questions.csv</code>; the deep form
+                adds <code>data/questions-deep.csv</code>. Neither CSV contains
+                a weight column: item weight is derived from the live item count
+                for its channel-language subscale, <code>1 / k_L</code>. If the
+                CSVs change, the counts and weights update automatically on the
+                next load.
+              </p>
+              <p class="source-line">
+                <a href="../data/questions.csv">Fast-form CSV</a> ·
+                <a href="../data/questions-deep.csv">Deep supplement CSV</a>
+              </p>
+            </div>
+          </div>
+
+          <p class="data-loading" id="method-status" role="status">
+            Loading the item banks…
+          </p>
+          <div class="error-panel" id="method-error" role="alert" hidden></div>
+
+          <div id="method-data" hidden>
+            <fieldset class="form-picker method-form-picker">
+              <legend class="form-picker-legend">Item bank</legend>
+              <div class="form-picker-options">
+                <label class="form-choice">
+                  <input
+                    type="radio"
+                    name="method-form"
+                    value="fast"
+                    checked
+                  />
+                  <span class="form-choice-body">
+                    <span class="form-choice-head">
+                      <span class="form-choice-title">Fast</span>
+                      <span class="form-choice-time">50 items</span>
+                    </span>
+                    <span class="form-choice-meta"
+                      >5 items per subscale · 5 facets</span
+                    >
+                  </span>
+                </label>
+                <label class="form-choice">
+                  <input type="radio" name="method-form" value="deep" />
+                  <span class="form-choice-body">
+                    <span class="form-choice-head">
+                      <span class="form-choice-title">Deep</span>
+                      <span class="form-choice-time">100 items</span>
+                    </span>
+                    <span class="form-choice-meta"
+                      >10 per subscale · 2 attention checks</span
+                    >
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="data-toolbar">
+              <p class="data-meta" id="method-meta"></p>
+              <p class="data-note">
+                Weight shown for each item is its unit weight in its subscale
+                mean. Reverse-keyed items have the same weight after correction;
+                only their direction changes.
+              </p>
+            </div>
+            <div class="weight-grid" id="subscale-summary"></div>
+            <div id="bank-root"></div>
+          </div>
+
+          <noscript>
+            <p class="disclaimer">
+              The item banks are loaded from CSV with JavaScript. The
+              <a href="../data/questions.csv">raw CSV</a> is still available.
+            </p>
+          </noscript>
+        </div>
+      </section>
+
+      <section class="method-page-section" aria-labelledby="limits-title">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">Limits</p>
+            <div>
+              <h2 id="limits-title">What this instrument is not.</h2>
+              <p class="section-lead">
+                This is a structured self-report reflection tool, not a
+                diagnosis. Love languages are a communication heuristic, not a
+                comprehensive theory of relationships or a clinical
+                assessment.
+              </p>
+              <p class="disclaimer">
+                Scores are context-dependent and can change with relationship,
+                mood, culture, and time. They are ipsative within each channel:
+                they compare a person’s five languages with one another, not
+                with population norms. Do not use them to diagnose, label, or
+                predict another person.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-grid">
+        <div>
+          <p class="footer-brand">Love Language</p>
+          <p class="footer-note">Dual-channel assessment</p>
+        </div>
+        <div>
+          <p class="eyebrow">Navigate</p>
+          <div class="footer-links">
+            <a href="../">Assessment</a>
+            <a href="./" aria-current="page">Method</a>
+            <a href="../results/">Results</a>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Data</p>
+          <div class="footer-links">
+            <a href="../data/questions.csv">Fast item bank CSV</a>
+            <a href="../data/questions-deep.csv">Deep supplement CSV</a>
+            <a
+              href="https://github.com/lele394/love-language"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub repository</a
+            >
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Note</p>
+          <p class="footer-note">
+            A self-reflection tool, not a diagnosis. No analytics. No tracking.
+          </p>
+        </div>
+      </div>
+      <div class="shell footer-bottom">
+        <p>Static site · Runs entirely in the browser</p>
+        <p>Receptive / Expressive</p>
+      </div>
+    </footer>
+  </body>
+</html>

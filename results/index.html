@@ -11,7 +11,7 @@
     <title>Your results — Love Language Assessment</title>
     <meta
       name="description"
-      content="A locally calculated dual-channel love language profile. Receptive and expressive scores with absolute intensity and relative share."
+      content="A locally calculated dual-channel love language profile from the fast or deep form. Receptive and expressive scores with absolute intensity and relative share."
     />
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
     <script>
@@ -48,7 +48,7 @@
         <div class="header-right">
           <nav class="site-nav" aria-label="Primary">
             <a class="nav-link" href="../">Assessment</a>
-            <a class="nav-link nav-link--secondary" href="../#method">Method</a>
+            <a class="nav-link nav-link--secondary" href="../method/">Method</a>
             <a class="nav-link nav-link--secondary" href="#privacy">Privacy</a>
           </nav>
           <button
@@ -60,6 +60,20 @@
             <span class="theme-toggle-mark" aria-hidden="true"></span>
             <span id="theme-toggle-label">Dark</span>
           </button>
+          <a
+            class="github-link"
+            href="https://github.com/lele394/love-language"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            title="View source on GitHub"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+              />
+            </svg>
+          </a>
         </div>
       </div>
     </header>
@@ -92,6 +106,12 @@
             is trusted from the URL.
           </p>
           <div class="results-meta" id="results-meta" hidden></div>
+          <p
+            class="results-quality"
+            id="results-quality"
+            role="status"
+            hidden
+          ></p>
         </div>
       </section>
 
@@ -204,13 +224,6 @@
               </button>
               <button
                 class="button button--ghost"
-                id="generate-ai-prompt"
-                type="button"
-              >
-                Generate AI explanation prompt
-              </button>
-              <button
-                class="button button--ghost"
                 id="download-json"
                 type="button"
               >
@@ -234,54 +247,77 @@
             </section>
 
             <section
-              class="ai-prompt-section"
-              id="ai-prompt-section"
-              aria-labelledby="ai-prompt-title"
-              hidden
+              class="ai-explainer"
+              id="ai-explainer"
+              aria-labelledby="ai-explainer-title"
             >
-              <div class="ai-prompt-head">
-                <div>
-                  <p class="eyebrow">AI explanation prompt</p>
-                  <h2
+              <div class="ai-explainer-head">
+                <p class="eyebrow">AI explanation</p>
+                <h2 class="ai-explainer-title" id="ai-explainer-title">
+                  Want a personalized reading?
+                </h2>
+                <p class="ai-explainer-lede">
+                  Generate a copyable prompt containing both profiles and the
+                  rules for reading them. Take it to your own AI assistant when
+                  you are ready.
+                </p>
+                <div class="ai-explainer-actions" id="ai-prompt-start">
+                  <button
+                    class="button button--accent"
+                    id="generate-ai-prompt"
+                    type="button"
+                  >
+                    Generate AI explanation prompt
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="ai-prompt-section"
+                id="ai-prompt-section"
+                aria-labelledby="ai-prompt-title"
+                hidden
+              >
+                <div class="ai-prompt-head">
+                  <p class="eyebrow">Ready to copy</p>
+                  <h3
                     class="ai-prompt-title"
                     id="ai-prompt-title"
                     tabindex="-1"
                   >
-                    Copy this into your AI assistant.
-                  </h2>
+                    Your AI explanation prompt
+                  </h3>
                   <p class="ai-prompt-lede">
-                    The prompt includes your calculated profiles and the rules
-                    for reading them. Paste it into an AI assistant for a
-                    personalized explanation.
+                    Review it below, then copy it into your AI assistant.
                   </p>
+                  <div class="ai-prompt-actions">
+                    <button
+                      class="button button--accent"
+                      id="copy-ai-prompt"
+                      type="button"
+                    >
+                      Copy prompt
+                    </button>
+                    <p
+                      class="action-status"
+                      id="ai-prompt-status"
+                      role="status"
+                    ></p>
+                  </div>
                 </div>
-                <div class="ai-prompt-actions">
-                  <button
-                    class="button button--accent"
-                    id="copy-ai-prompt"
-                    type="button"
-                  >
-                    Copy prompt
-                  </button>
-                  <p
-                    class="action-status"
-                    id="ai-prompt-status"
-                    role="status"
-                  ></p>
-                </div>
+                <pre
+                  class="ai-prompt-text"
+                  id="ai-prompt-text"
+                  tabindex="0"
+                  aria-label="Generated AI explanation prompt"
+                ></pre>
+                <p class="ai-prompt-note">
+                  This prompt contains aggregated profile scores, not your name
+                  or item-level answers. AI services have their own privacy and
+                  retention policies. If you want to keep the session separate,
+                  use a private or incognito window.
+                </p>
               </div>
-              <pre
-                class="ai-prompt-text"
-                id="ai-prompt-text"
-                tabindex="0"
-                aria-label="Generated AI explanation prompt"
-              ></pre>
-              <p class="ai-prompt-note">
-                This prompt contains aggregated profile scores, not your name or
-                item-level answers. AI services have their own privacy and
-                retention policies. If you want to keep the session separate,
-                use a private or incognito window.
-              </p>
             </section>
           </div>
 
@@ -340,7 +376,7 @@
           <p class="eyebrow">Navigate</p>
           <div class="footer-links">
             <a href="../">Assessment</a>
-            <a href="../#method">Method</a>
+            <a href="../method/">Method</a>
           </div>
         </div>
         <div>

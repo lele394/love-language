@@ -7,7 +7,8 @@
 
 import { initTheme } from "./theme.js";
 import { buildAiPrompt } from "./ai-prompt.js";
-import { isComplete, loadSurvey } from "./survey.js";
+import { FORMS } from "./config.js";
+import { isComplete, loadForms } from "./survey.js";
 import {
   buildShareUrl,
   decodeAnswerKey,
@@ -35,12 +36,16 @@ import {
 } from "./ui.js";
 
 const state = {
+  forms: null,
   survey: null,
+  formKey: null,
   answers: null,
   score: null,
   viewModel: null,
   key: null,
   localAnswers: null,
+  localSurvey: null,
+  localForm: null,
 };
 
 const refs = {};
@@ -52,6 +57,7 @@ function collectRefs() {
   refs.body = document.getElementById("results-body");
   refs.profiles = document.getElementById("results-profiles");
   refs.meta = document.getElementById("results-meta");
+  refs.quality = document.getElementById("results-quality");
   refs.lede = document.getElementById("results-lede");
   refs.localPanel = document.getElementById("local-result-panel");
   refs.localCopy = document.getElementById("local-result-copy");
@@ -64,7 +70,9 @@ function collectRefs() {
   refs.report = document.getElementById("download-report");
   refs.print = document.getElementById("print-report");
   refs.actionStatus = document.getElementById("action-status");
+  refs.aiExplainer = document.getElementById("ai-explainer");
   refs.aiPromptButton = document.getElementById("generate-ai-prompt");
+  refs.aiPromptStart = document.getElementById("ai-prompt-start");
   refs.aiPromptDialog = document.getElementById("ai-prompt-dialog");
   refs.aiPromptSection = document.getElementById("ai-prompt-section");
   refs.aiPromptTitle = document.getElementById("ai-prompt-title");
@@ -84,6 +92,24 @@ function formatIssue(issue) {
 
 function canonicalResultsUrl() {
   return new URL("./", globalThis.location.href);
+}
+
+function availableSurveys() {
+  return [state.forms?.fast, state.forms?.deep].filter(Boolean);
+}
+
+function decodeWithAnySurvey(key) {
+  const errors = [];
+  for (const survey of availableSurveys()) {
+    try {
+      return { survey, decoded: decodeAnswerKey(key, survey) };
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  const best =
+    errors.find((error) => error?.code !== "survey-mismatch") ?? errors[0];
+  throw best ?? new Error("No questionnaire is available to decode this link.");
 }
 
 function setStatus(node, message, tone = "") {
@@ -108,10 +134,8 @@ function showAiPrompt() {
     refs.aiPromptText.textContent = buildAiPrompt(state.viewModel);
   }
   refs.aiPromptSection.hidden = false;
-  if (refs.aiPromptButton) {
-    refs.aiPromptButton.textContent = "Show AI explanation prompt";
-  }
-  refs.aiPromptSection.scrollIntoView({ block: "start", behavior: "auto" });
+  if (refs.aiPromptStart) refs.aiPromptStart.hidden = true;
+  refs.aiExplainer?.scrollIntoView({ block: "start", behavior: "auto" });
   refs.aiPromptTitle?.focus({ preventScroll: true });
 }
 
@@ -314,6 +338,7 @@ function renderProfile(profile) {
 
 function renderResults() {
   const { viewModel } = state;
+  const formLabel = FORMS[state.formKey]?.label ?? state.formKey ?? "Fast";
   clear(refs.profiles);
   refs.profiles.append(renderProfile(viewModel.profiles.input));
   refs.profiles.append(renderProfile(viewModel.profiles.output));
@@ -326,13 +351,31 @@ function renderResults() {
   if (refs.meta) {
     clear(refs.meta);
     refs.meta.append(
-      el("span", { text: `${viewModel.itemCount} items` }),
+      el("span", { text: `${formLabel} form` }),
+      el("span", { text: `${viewModel.scoredItemCount} scored items` }),
       el("span", { text: "6-point scale" }),
       el("span", { text: `${viewModel.answeredCount} answers` }),
       el("span", { text: "Recalculated locally" }),
     );
+    if (viewModel.attention?.total > 0) {
+      refs.meta.append(
+        el("span", {
+          text: `${viewModel.attention.passed}/${viewModel.attention.total} attention checks`,
+        }),
+      );
+    }
 
     show(refs.meta);
+  }
+
+  if (refs.quality) {
+    const failed = viewModel.attention?.failed?.length ?? 0;
+    refs.quality.hidden = failed === 0;
+    refs.quality.classList.toggle("is-warning", failed > 0);
+    refs.quality.textContent =
+      failed > 0
+        ? `${failed} attention check${failed === 1 ? "" : "s"} did not match the instruction. Treat this profile as less reliable, or retake the assessment.`
+        : "";
   }
 
   if (refs.lede) {
@@ -349,24 +392,42 @@ function showEmptyState() {
   hide(refs.body);
   show(refs.empty);
   hide(refs.meta);
+  if (refs.quality) hide(refs.quality);
   configureLocalResults();
 }
 
 function configureLocalResults() {
   if (!refs.localPanel) return;
   state.localAnswers = null;
+  state.localSurvey = null;
+  state.localForm = null;
   hide(refs.localPanel);
 
-  const loaded = loadProgress();
-  if (loaded.status !== "ok") return;
-  if (loaded.progress.surveyId !== state.survey?.id) return;
-  if (!isComplete(state.survey, loaded.progress.answers)) return;
+  const candidates = availableSurveys()
+    .map((survey) => {
+      const loaded = loadProgress(undefined, survey.form);
+      if (loaded.status !== "ok") return null;
+      if (loaded.progress.surveyId !== survey.id) return null;
+      if (!isComplete(survey, loaded.progress.answers)) return null;
+      return { survey, progress: loaded.progress };
+    })
+    .filter(Boolean)
+    .sort(
+      (a, b) =>
+        Date.parse(b.progress.updatedAt) - Date.parse(a.progress.updatedAt),
+    );
 
-  state.localAnswers = loaded.progress.answers;
+  const best = candidates[0];
+  if (!best) return;
+
+  state.localAnswers = best.progress.answers;
+  state.localSurvey = best.survey;
+  state.localForm = best.survey.form;
   if (refs.localCopy) {
-    refs.localCopy.textContent = `You have a completed assessment saved in this browser${
-      loaded.progress.updatedAt
-        ? ` (${formatDateTime(loaded.progress.updatedAt)})`
+    const label = FORMS[best.survey.form]?.label ?? "saved";
+    refs.localCopy.textContent = `You have a completed ${label} assessment saved in this browser${
+      best.progress.updatedAt
+        ? ` (${formatDateTime(best.progress.updatedAt)})`
         : ""
     }.`;
   }
@@ -377,6 +438,7 @@ function showResultError(error, { keepEmpty = true } = {}) {
   hide(refs.loading);
   hide(refs.body);
   hide(refs.meta);
+  if (refs.quality) hide(refs.quality);
 
   const issues = Array.isArray(error?.issues)
     ? error.issues.map(formatIssue)
@@ -402,8 +464,10 @@ function showResultError(error, { keepEmpty = true } = {}) {
 function openKey(key) {
   const cleanKey = key.trim();
   try {
-    const decoded = decodeAnswerKey(cleanKey, state.survey);
-    const score = scoreSurvey(state.survey, decoded.answers);
+    const { survey, decoded } = decodeWithAnySurvey(cleanKey);
+    const score = scoreSurvey(survey, decoded.answers);
+    state.survey = survey;
+    state.formKey = survey.form;
     state.answers = decoded.answers;
     state.score = score;
     state.viewModel = buildViewModel(score);
@@ -537,9 +601,9 @@ function bindActions() {
   });
 
   refs.localButton?.addEventListener("click", () => {
-    if (!state.localAnswers) return;
+    if (!state.localAnswers || !state.localSurvey) return;
     try {
-      const key = encodeAnswerKey(state.survey, state.localAnswers);
+      const key = encodeAnswerKey(state.localSurvey, state.localAnswers);
       globalThis.location.assign(buildShareUrl(canonicalResultsUrl(), key));
     } catch (error) {
       console.error(error);
@@ -560,7 +624,7 @@ function bindActions() {
     }
 
     try {
-      decodeAnswerKey(key, state.survey);
+      decodeWithAnySurvey(key);
     } catch (error) {
       showImportError(error.message);
       return;
@@ -581,7 +645,10 @@ async function main() {
   bindActions();
 
   try {
-    state.survey = await loadSurvey();
+    state.forms = await loadForms();
+    if (state.forms.deepError) {
+      console.warn("Deep form unavailable:", state.forms.deepError);
+    }
     const key = new URLSearchParams(globalThis.location.search).get(
       "answer_key",
     );

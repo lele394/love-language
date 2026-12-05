@@ -8,6 +8,8 @@
  */
 
 import {
+  DEFAULT_FORM,
+  FORM_KEYS,
   PROGRESS_VERSION,
   SCALE,
   STORAGE_KEYS,
@@ -31,6 +33,12 @@ function isPlainObject(value) {
   );
 }
 
+function progressKey(form = DEFAULT_FORM) {
+  return FORM_KEYS.includes(form) && form === "deep"
+    ? STORAGE_KEYS.progressDeep
+    : STORAGE_KEYS.progress;
+}
+
 /**
  * Return a human-readable error, or null when the progress object is valid.
  */
@@ -41,6 +49,9 @@ export function validateProgress(progress) {
   }
   if (typeof progress.surveyId !== "string" || !progress.surveyId) {
     return "Saved progress is missing its questionnaire version.";
+  }
+  if (progress.form !== undefined && !FORM_KEYS.includes(progress.form)) {
+    return "Saved progress has an unknown assessment form.";
   }
   if (!Array.isArray(progress.order) || progress.order.length === 0) {
     return "Saved progress is missing its question order.";
@@ -82,7 +93,7 @@ export function validateProgress(progress) {
  * @param {Storage|null|undefined} storage
  * @returns {{status: "ok"|"none"|"invalid"|"unavailable", progress: object|null, error: string|null}}
  */
-export function loadProgress(storage) {
+export function loadProgress(storage, form = DEFAULT_FORM) {
   const store = resolveStorage(storage);
   if (!store) {
     return {
@@ -94,7 +105,7 @@ export function loadProgress(storage) {
 
   let raw;
   try {
-    raw = store.getItem(STORAGE_KEYS.progress);
+    raw = store.getItem(progressKey(form));
   } catch {
     return {
       status: "unavailable",
@@ -145,7 +156,7 @@ export function saveProgress(progress, storage) {
   }
 
   try {
-    store.setItem(STORAGE_KEYS.progress, JSON.stringify(payload));
+    store.setItem(progressKey(payload.form), JSON.stringify(payload));
   } catch {
     return {
       ok: false,
@@ -156,10 +167,16 @@ export function saveProgress(progress, storage) {
   return { ok: true, progress: payload, savedAt };
 }
 
-export function createProgress({ surveyId, order, seed }) {
+export function createProgress({
+  surveyId,
+  form = DEFAULT_FORM,
+  order,
+  seed,
+}) {
   return {
     version: PROGRESS_VERSION,
     surveyId,
+    form,
     answers: {},
     currentIndex: 0,
     order: [...order],
@@ -168,11 +185,11 @@ export function createProgress({ surveyId, order, seed }) {
   };
 }
 
-export function clearProgress(storage) {
+export function clearProgress(storage, form = DEFAULT_FORM) {
   const store = resolveStorage(storage);
   if (!store) return { ok: false };
   try {
-    store.removeItem(STORAGE_KEYS.progress);
+    store.removeItem(progressKey(form));
     return { ok: true };
   } catch {
     return { ok: false };
@@ -184,6 +201,7 @@ export function clearLocalData(storage) {
   if (!store) return { ok: false };
   try {
     store.removeItem(STORAGE_KEYS.progress);
+    store.removeItem(STORAGE_KEYS.progressDeep);
     store.removeItem(STORAGE_KEYS.theme);
     return { ok: true };
   } catch {

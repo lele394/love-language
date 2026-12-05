@@ -203,10 +203,26 @@ export function scoreSurvey(survey, answers) {
     };
   }
 
+  const attentionItems = survey.items.filter(
+    (item) => item.type === "attention",
+  );
+  const attentionFailed = attentionItems
+    .filter((item) => normalized.get(item.id) !== item.expected)
+    .map((item) => item.id);
+
   return {
     surveyId: survey.id,
+    form: survey.form ?? null,
     itemCount: survey.items.length,
+    scoredItemCount:
+      survey.scoredItemCount ??
+      survey.items.filter((item) => item.type !== "attention").length,
     answeredCount: normalized.size,
+    attention: {
+      total: attentionItems.length,
+      passed: attentionItems.length - attentionFailed.length,
+      failed: attentionFailed,
+    },
     profiles,
   };
 }
@@ -222,15 +238,22 @@ export function getCorrectedAnswers(survey, answers) {
   const normalized = validateAnswers(survey, answers);
   return survey.items.map((item) => {
     const response = normalized.get(item.id);
+    const attention = item.type === "attention";
     return {
       id: item.id,
       channel: item.channel,
       language: item.language,
       facet: item.facet,
       text: item.text,
+      type: attention ? "attention" : "scored",
       reverseScored: Boolean(item.reverse),
       response,
-      correctedResponse: correctResponse(response, item.reverse),
+      correctedResponse: attention
+        ? response
+        : correctResponse(response, item.reverse),
+      ...(attention
+        ? { expected: item.expected, attentionPassed: response === item.expected }
+        : {}),
     };
   });
 }

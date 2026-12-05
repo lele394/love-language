@@ -8,16 +8,13 @@
 
 import {
   CHANNEL_KEYS,
-  CSV_URL,
+  DEFAULT_FORM,
+  FORMS,
   LANGUAGES,
 } from "./config.js";
-import { parseQuestionsCsv } from "./csv.js";
+import { parseQuestionsCsv, SurveyValidationError } from "./csv.js";
 
-/**
- * @param {URL|string} url
- * @returns {Promise<object>}
- */
-export async function loadSurvey(url = CSV_URL) {
+async function fetchCsv(url) {
   let response;
   try {
     response = await fetch(url, {
@@ -37,37 +34,129 @@ export async function loadSurvey(url = CSV_URL) {
     );
   }
 
-  return buildSurvey(await response.text());
+  return response.text();
+}
+
+/**
+ * Load the fast form and the deep supplement in parallel, then build both
+ * surveys. The fast form is the shared base; the deep form is the base plus
+ * the supplement. A broken supplement does not prevent the fast form loading.
+ *
+ * @returns {Promise<{fast: object, deep: object|null, deepError: Error|null}>}
+ */
+export async function loadForms() {
+  const fastText = await fetchCsv(FORMS.fast.sources[0]);
+  const fastParsed = parseQuestionsCsv(fastText);
+  const fast = buildSurveyFromItems(fastParsed.items, {
+    form: "fast",
+    warnings: fastParsed.warnings,
+  });
+
+  let deep = null;
+  let deepError = null;
+  try {
+    const deepText = await fetchCsv(FORMS.deep.sources[1]);
+    const deepParsed = parseQuestionsCsv(deepText);
+    deep = buildSurveyFromItems([...fastParsed.items, ...deepParsed.items], {
+      form: "deep",
+      warnings: [...fastParsed.warnings, ...deepParsed.warnings],
+    });
+  } catch (error) {
+    deepError = error;
+  }
+
+  return { fast, deep, deepError };
+}
+
+/**
+ * Load one form. Kept as a convenience for callers that do not need both.
+ *
+ * @param {"fast"|"deep"} formKey
+ * @returns {Promise<object>}
+ */
+export async function loadSurvey(formKey = DEFAULT_FORM) {
+  const forms = await loadForms();
+  const survey = forms[formKey];
+  if (!survey) {
+    throw forms.deepError ?? new Error(`Unknown form "${formKey}".`);
+  }
+  return survey;
 }
 
 /**
  * Build a survey object from CSV text.
  *
  * @param {string} csvText
- * @returns {{
- *   id: string,
- *   items: object[],
- *   byId: Map<string, object>,
- *   warnings: {message: string}[],
- *   counts: Record<string, number>
- * }}
+ * @param {{form?: string, warnings?: {message: string}[]}} options
+ * @returns {object}
  */
-export function buildSurvey(csvText) {
-  const { items, warnings } = parseQuestionsCsv(csvText);
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const counts = {};
+export function buildSurvey(csvText, { form = DEFAULT_FORM, warnings = [] } = {}) {
+  const parsed = parseQuestionsCsv(csvText);
+  return buildSurveyFromItems(parsed.items, {
+    form,
+    warnings: [...warnings, ...parsed.warnings],
+  });
+}
+
+/**
+ * Build a survey object from already parsed items. Used when the deep form
+ * combines the fast file with the deep supplement.
+ *
+ * @param {object[]} items
+ * @param {{form?: string, warnings?: {message: string}[]}} options
+ * @returns {object}
+ */
+export function buildSurveyFromItems(
+  items,
+  { form = DEFAULT_FORM, warnings = [] } = {},
+) {
+  const byId = new Map();
+  const issues = [];
   for (const item of items) {
+    if (byId.has(item.id)) {
+      issues.push({
+        line: item.line ?? null,
+        field: "id",
+        message: `Duplicate ID "${item.id}".`,
+      });
+      continue;
+    }
+    byId.set(item.id, item);
+  }
+  if (issues.length > 0) {
+    throw new SurveyValidationError(issues);
+  }
+
+  const scoredItems = items.filter((item) => item.type !== "attention");
+  const attentionItems = items.filter((item) => item.type === "attention");
+  const counts = {};
+  for (const item of scoredItems) {
     const key = `${item.channel}::${item.language}`;
     counts[key] = (counts[key] ?? 0) + 1;
   }
 
+  const allWarnings = [...warnings];
+  if (
+    scoredItems.length > 50 &&
+    attentionItems.length === 0 &&
+    !allWarnings.some((warning) => /attention checks/i.test(warning.message))
+  ) {
+    allWarnings.push({
+      message:
+        "This item bank exceeds 50 scored items. The method recommends adding 1–2 explicit attention checks.",
+    });
+  }
+
   return {
     id: computeSurveyId(items),
+    form,
     items,
     byId,
-    warnings,
+    warnings: allWarnings,
     counts,
     itemCount: items.length,
+    scoredItemCount: scoredItems.length,
+    attentionCount: attentionItems.length,
   };
 }
 
@@ -91,14 +180,19 @@ function fnv1a(text, seed) {
  */
 export function computeSurveyId(items) {
   const canonical = items
-    .map((item) => ({
-      id: item.id,
-      channel: item.channel,
-      language: item.language,
-      facet: item.facet,
-      reverse: Boolean(item.reverse),
-      text: item.text,
-    }))
+    .map((item) => {
+      const base = {
+        id: item.id,
+        channel: item.channel,
+        language: item.language,
+        facet: item.facet,
+        reverse: Boolean(item.reverse),
+        text: item.text,
+      };
+      return item.type === "attention"
+        ? { ...base, type: "attention", expected: item.expected }
+        : base;
+    })
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const serialized = JSON.stringify(canonical);
   return `dual-${fnv1a(serialized, 2166136261)}${fnv1a(serialized, 2246822519)}`;
@@ -120,13 +214,15 @@ export function createPresentationOrder(items, seed) {
   const random = mulberry32(seed >>> 0);
   const ordered = [];
   let previousLanguage = null;
+  const scoredItems = items.filter((item) => item.type !== "attention");
+  const attentionItems = items.filter((item) => item.type === "attention");
 
   for (const channel of CHANNEL_KEYS) {
     const byLanguage = new Map(
       LANGUAGES.map((language) => [language.name, []]),
     );
 
-    for (const item of items) {
+    for (const item of scoredItems) {
       if (item.channel !== channel) continue;
       const list = byLanguage.get(item.language);
       if (list) list.push(item);
@@ -139,11 +235,23 @@ export function createPresentationOrder(items, seed) {
     }
 
     // Place reverse-keyed items in different rounds for different languages.
-    // With the default 5 × 5 structure this yields exactly one reverse item
-    // per round, while positive items are shuffled into the remaining slots.
+    // One reverse per five-item round is the fast-form default; the deep form
+    // has two reverse items per language, spaced by reverseStep so each round
+    // still receives one reverse item.
     const slotsByLanguage = new Map();
+    const maxReverseCount = Math.max(
+      1,
+      ...LANGUAGES.map(
+        (language) =>
+          byLanguage.get(language.name).filter((item) => item.reverse).length,
+      ),
+    );
+    const reverseStep = Math.max(
+      1,
+      Math.floor(maxLength / maxReverseCount),
+    );
     const reverseOffsets = Array.from(
-      { length: maxLength },
+      { length: reverseStep },
       (_, index) => index,
     );
     shuffle(reverseOffsets, random);
@@ -154,10 +262,11 @@ export function createPresentationOrder(items, seed) {
       const reverseItems = list.filter((item) => item.reverse);
       const positiveItems = list.filter((item) => !item.reverse);
       shuffle(positiveItems, random);
-      const offset = reverseOffsets[languageIndex] ?? 0;
+      const offset =
+        reverseOffsets[languageIndex % reverseOffsets.length] ?? 0;
 
       reverseItems.forEach((item, reverseIndex) => {
-        let slot = (offset + reverseIndex) % maxLength;
+        let slot = (offset + reverseIndex * reverseStep) % maxLength;
         while (slots[slot]) {
           slot = (slot + 1) % maxLength;
         }
@@ -205,7 +314,20 @@ export function createPresentationOrder(items, seed) {
     }
   }
 
-  return ordered;
+  if (attentionItems.length === 0) return ordered;
+
+  const result = [...ordered];
+  const attentionOrder = [...attentionItems];
+  shuffle(attentionOrder, random);
+  const baseLength = ordered.length;
+  attentionOrder.forEach((item, index) => {
+    const position =
+      Math.floor(((index + 1) * baseLength) / (attentionOrder.length + 1)) +
+      index;
+    result.splice(position, 0, item);
+  });
+
+  return result;
 }
 
 function mulberry32(seed) {

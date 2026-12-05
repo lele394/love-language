@@ -55,7 +55,10 @@ export function buildExportData({
     generatedAt,
     survey: {
       id: survey.id,
+      form: survey.form ?? "fast",
       items: survey.items.length,
+      scoredItems: survey.scoredItemCount ?? survey.items.length,
+      attentionChecks: survey.attentionCount ?? 0,
       responseScale: "1–6 (no neutral midpoint)",
       recurringNote:
         "Scores are derived locally from item responses using unit-weighted category means.",
@@ -87,7 +90,16 @@ export function buildReportText({ viewModel, generatedAt = new Date().toISOStrin
   lines.push("Receptive and expressive profiles");
   lines.push(`Generated: ${dateText}`);
   lines.push(`Questionnaire ID: ${viewModel.surveyId}`);
+  if (viewModel.form) {
+    lines.push(`Form: ${viewModel.form === "deep" ? "Deep" : "Fast"}`);
+  }
+  lines.push(`Scored items: ${viewModel.scoredItemCount ?? viewModel.itemCount}`);
   lines.push(`Items answered: ${viewModel.answeredCount} / ${viewModel.itemCount}`);
+  if (viewModel.attention?.total > 0) {
+    lines.push(
+      `Attention checks: ${viewModel.attention.passed} of ${viewModel.attention.total} passed`,
+    );
+  }
   lines.push("");
 
   for (const key of CHANNEL_KEYS) {
