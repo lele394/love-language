@@ -667,6 +667,9 @@ function bindActions() {
   refs.cancelShare?.addEventListener("click", () => {
     refs.shareDialog?.close();
   });
+  refs.shareDialog?.addEventListener("click", (event) => {
+    if (event.target === refs.shareDialog) refs.shareDialog.close();
+  });
 
   refs.json?.addEventListener("click", () => {
     if (!state.viewModel) return;

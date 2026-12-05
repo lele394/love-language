@@ -73,18 +73,22 @@
 }
 
 .compare-card-label {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
   font-weight: 700;
+  line-height: 1.1;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .compare-card-form {
+  flex: 0 0 auto;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .compare-card-list {
